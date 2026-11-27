@@ -1,0 +1,180 @@
+
+/* =========================
+   GIAO DIỆN CHUNG
+========================= */
+
+body {
+    background: #f5f7fb;
+    color: #212529;
+    font-family: Arial, sans-serif;
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+.main-navbar {
+    background: linear-gradient(90deg, #101828, #182848);
+}
+
+.navbar-brand {
+    letter-spacing: 1px;
+    font-size: 22px;
+}
+
+.nav-link {
+    transition: .2s;
+}
+
+.nav-link:hover {
+    color: #0d6efd !important;
+}
+
+/* =========================
+   BANNER
+========================= */
+
+.hero {
+    background: linear-gradient(120deg, #0d6efd, #182848);
+    color: white;
+    padding: 65px 0;
+}
+
+.hero h1 {
+    font-weight: bold;
+}
+
+.hero p {
+    color: #e0e7ff;
+}
+
+/* =========================
+   SẢN PHẨM
+========================= */
+
+.product-card {
+    height: 100%;
+    transition: .2s;
+    border: 0;
+    box-shadow: 0 4px 15px #0001;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px #0002;
+}
+
+.product-image {
+    height: 210px;
+    width: 100%;
+    object-fit: contain;
+    background: white;
+    padding: 12px;
+}
+
+.product-card .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card .card-title {
+    font-weight: bold;
+}
+
+.price {
+    color: #dc3545;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* =========================
+   DANH MỤC
+========================= */
+
+.category-box {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px #0001;
+}
+
+/* =========================
+   AVATAR
+========================= */
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+}
+
+/* =========================
+   PROFILE
+========================= */
+
+.profile-box {
+    min-width: 260px;
+    border-radius: 12px;
+}
+
+.dropdown-menu {
+    border-radius: 10px;
+}
+
+.dropdown-item:hover {
+    background: #f1f3f5;
+}
+
+/* =========================
+   FORM
+========================= */
+
+.auth-card {
+    max-width: 480px;
+    margin: 40px auto;
+}
+
+.form-control {
+    border-radius: 8px;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+.footer {
+    background: #101828;
+    color: white;
+}
+
+.footer a {
+    color: #adb5bd;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    color: white;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+    .hero {
+        padding: 35px 0;
+    }
+
+    .product-image {
+        height: 180px;
+    }
+}
