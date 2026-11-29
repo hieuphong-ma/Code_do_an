@@ -1,156 +1,124 @@
 <?php
+/** Hàm dùng chung */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
-require_once __DIR__ . '/../config/database.php';
+function url(string $path = ''): string { return BASE_URL . '/' . ltrim($path, '/'); }
 
-/* ESCAPE HTML */
-function e($value) {
-    return htmlspecialchars(
-        (string)$value,
-        ENT_QUOTES,
-        'UTF-8'
-    );
-}
+function money($n): string { return number_format((float)$n, 0, ',', '.') . '₫'; }
 
-/* KIỂM TRA ĐĂNG NHẬP */
-function logged() {
-    return isset($_SESSION['user']);
-}
-
-/* LẤY TÀI KHOẢN */
-function current_user() {
-    return $_SESSION['user'] ?? null;
-}
-
-/* ĐỊNH DẠNG TIỀN */
-function format_price($price) {
-    return number_format($price, 0, ',', '.') . ' VNĐ';
-}
-
-/* ẨN EMAIL */
-function mask_email($email) {
-    if (!$email || !str_contains($email, '@')) {
-        return 'Chưa cập nhật';
-    }
-
-    $parts = explode('@', $email, 2);
-    $name = $parts[0];
-    $domain = $parts[1];
-
-    if (strlen($name) <= 2) {
-        $masked = substr($name, 0, 1) . '***';
+function redirect(string $path): void
+{
+    if (preg_match('#^https?://#', $path) || str_starts_with($path, '/')) {
+        header('Location: ' . $path);
     } else {
-        $masked = substr($name, 0, 2) . '***';
+        header('Location: ' . url($path));
     }
-
-    return $masked . '@' . $domain;
+    exit;
 }
 
-/* ẨN SỐ ĐIỆN THOẠI */
-function mask_phone($phone) {
-    if (!$phone) {
-        return 'Chưa cập nhật';
+/** Thông báo flash: flash('success','...') để đặt, flash() để lấy ra */
+function flash(?string $type = null, ?string $msg = null)
+{
+    if ($type !== null) { $_SESSION['flash'][] = [$type, $msg]; return null; }
+    $f = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $f;
+}
+
+function render_flash(): void
+{
+    foreach (flash() as [$type, $msg]) {
+        echo '<div class="alert alert-' . e($type) . ' alert-dismissible fade show" role="alert">'
+           . e($msg) . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>';
     }
+}
 
-    $phone = (string)$phone;
-
-    if (strlen($phone) < 7) {
-        return '***';
+/* ---------- CSRF ---------- */
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    return $_SESSION['csrf'];
+}
+function csrf_field(): string { return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">'; }
+function csrf_check(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] === 'POST'
+        && !hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+        http_response_code(419);
+        die('Phiên làm việc đã hết hạn. Vui lòng tải lại trang và thử lại.');
     }
-
-    return substr($phone, 0, 3)
-        . '****'
-        . substr($phone, -3);
 }
 
-/* ĐẾM SẢN PHẨM GIỎ HÀNG */
-function cart_count($pdo) {
-    if (!logged()) {
-        return array_sum($_SESSION['giohang'] ?? []);
-    }
+function is_post(): bool { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
+function post(string $k, $d = '') { return is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $d; }
+function get(string $k, $d = '') { return is_string($_GET[$k] ?? null) ? trim($_GET[$k]) : $d; }
 
-    $user = current_user();
-
-    $stmt = $pdo->prepare("
-        SELECT SUM(ct.SoLuong)
-        FROM GioHang gh
-        JOIN ChiTietGioHang ct
-            ON gh.MaGioHang = ct.MaGioHang
-        JOIN KhachHang kh
-            ON gh.MaKhachHang = kh.MaKhachHang
-        WHERE kh.MaTaiKhoan = ?
-    ");
-
-    $stmt->execute([$user['MaTaiKhoan']]);
-
-    return (int)$stmt->fetchColumn();
+/* ---------- Hình ảnh ---------- */
+function product_image(?string $file): string
+{
+    return $file ? url('assets/uploads/' . $file) : url('assets/images/no-image.svg');
 }
 
-/* LẤY DANH MỤC HIỆN */
-function get_categories($pdo) {
-    $stmt = $pdo->query("
-        SELECT *
-        FROM DanhMuc
-        WHERE TrangThai = 'HIEN'
-        ORDER BY MaDanhMuc DESC
-    ");
-
-    return $stmt->fetchAll();
+function upload_image(array $f, ?string $old = null): ?string
+{
+    if (empty($f['name']) || ($f['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return $old;
+    if ($f['error'] !== UPLOAD_ERR_OK) throw new RuntimeException('Tải ảnh lên thất bại.');
+    if ($f['size'] > 3 * 1024 * 1024) throw new RuntimeException('Ảnh tối đa 3MB.');
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime] ?? null;
+    if (!$ext) throw new RuntimeException('Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF.');
+    if (!is_dir(UPLOAD_PATH)) mkdir(UPLOAD_PATH, 0775, true);
+    $name = bin2hex(random_bytes(8)) . '.' . $ext;
+    if (!move_uploaded_file($f['tmp_name'], UPLOAD_PATH . $name)) throw new RuntimeException('Không lưu được ảnh.');
+    if ($old && is_file(UPLOAD_PATH . $old)) @unlink(UPLOAD_PATH . $old);
+    return $name;
 }
 
-/* LẤY SẢN PHẨM HIỆN */
-function get_products($pdo, $limit = null) {
-    $sql = "
-        SELECT sp.*, dm.TenDanhMuc
-        FROM SanPham sp
-        JOIN DanhMuc dm
-            ON sp.MaDanhMuc = dm.MaDanhMuc
-        WHERE sp.TrangThai = 'HIEN'
-          AND dm.TrangThai = 'HIEN'
-        ORDER BY sp.MaSanPham DESC
-    ";
+/* ---------- Trạng thái ---------- */
+const ORDER_STATUS = [
+    'CHO_XAC_NHAN' => ['Chờ xác nhận', 'warning'],
+    'DA_XAC_NHAN'  => ['Đã xác nhận', 'info'],
+    'DANG_GIAO'    => ['Đang giao', 'primary'],
+    'DA_GIAO'      => ['Đã giao', 'success'],
+    'DA_HUY'       => ['Đã hủy', 'danger'],
+    'TRA_HANG'     => ['Trả hàng', 'secondary'],
+];
+const PAY_STATUS = [
+    'CHO_THANH_TOAN' => ['Chờ thanh toán', 'warning'],
+    'THANH_CONG'     => ['Đã thanh toán', 'success'],
+    'THAT_BAI'       => ['Thất bại', 'danger'],
+    'HOAN_TIEN'      => ['Đã hoàn tiền', 'secondary'],
+];
+const PAY_METHOD = [
+    'COD' => 'Thanh toán khi nhận hàng (COD)',
+    'CHUYEN_KHOAN' => 'Chuyển khoản ngân hàng',
+    'THE' => 'Thẻ ATM / Visa',
+    'VI_DIEN_TU' => 'Ví điện tử',
+];
 
-    if ($limit !== null) {
-        $limit = max(1, (int)$limit);
-        $sql .= " LIMIT $limit";
-    }
-
-    return $pdo->query($sql)->fetchAll();
+function badge(string $status, array $map = ORDER_STATUS): string
+{
+    [$label, $color] = $map[$status] ?? [$status, 'secondary'];
+    return '<span class="badge text-bg-' . $color . '">' . e($label) . '</span>';
 }
 
-/* LẤY CHI TIẾT SẢN PHẨM */
-function get_product($pdo, $id) {
-    $stmt = $pdo->prepare("
-        SELECT sp.*, dm.TenDanhMuc
-        FROM SanPham sp
-        JOIN DanhMuc dm
-            ON sp.MaDanhMuc = dm.MaDanhMuc
-        WHERE sp.MaSanPham = ?
-          AND sp.TrangThai = 'HIEN'
-          AND dm.TrangThai = 'HIEN'
-        LIMIT 1
-    ");
-
-    $stmt->execute([$id]);
-
-    return $stmt->fetch();
+/* ---------- Phân trang ---------- */
+function paginate_html(int $page, int $pages, array $params = []): string
+{
+    if ($pages <= 1) return '';
+    $link = function (int $p, string $label, bool $active = false, bool $disabled = false) use ($params) {
+        $q = http_build_query(array_merge($params, ['page' => $p]));
+        return '<li class="page-item' . ($active ? ' active' : '') . ($disabled ? ' disabled' : '') . '">'
+             . '<a class="page-link" href="?' . e($q) . '">' . $label . '</a></li>';
+    };
+    $h = '<nav aria-label="Phân trang"><ul class="pagination justify-content-center">';
+    $h .= $link(max(1, $page - 1), '&laquo;', false, $page <= 1);
+    for ($i = max(1, $page - 2); $i <= min($pages, $page + 2); $i++) $h .= $link($i, (string)$i, $i === $page);
+    $h .= $link(min($pages, $page + 1), '&raquo;', false, $page >= $pages);
+    return $h . '</ul></nav>';
 }
 
-/* LẤY TÊN AVATAR */
-function avatar_letter() {
-    $user = current_user();
+function validate_phone(string $p): bool { return (bool)preg_match('/^0\d{9}$/', $p); }
 
-    if (!$user) {
-        return 'U';
-    }
-
-    $name = $user['TenDangNhap'] ?? 'U';
-
-    return mb_strtoupper(
-        mb_substr($name, 0, 1, 'UTF-8'),
-        'UTF-8'
-    );
-}
+function gen_code(string $prefix): string { return $prefix . date('ymdHis') . random_int(100, 999); }

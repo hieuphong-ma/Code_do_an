@@ -1,180 +1,78 @@
-
-/* =========================
-   GIAO DIỆN CHUNG
-========================= */
-
-body {
-    background: #f5f7fb;
-    color: #212529;
-    font-family: Arial, sans-serif;
+:root{
+  --ink:#0e1a2b; --brand:#1e6bff; --brand-dark:#1450c7; --price:#ff6a00;
+  --bg:#f4f6f9; --line:#e3e8ef; --muted:#667085; --surface:#fff;
 }
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink);}
+a{color:var(--brand);text-decoration:none} a:hover{color:var(--brand-dark)}
+h1,h2,h3,h4,h5{letter-spacing:-.01em;font-weight:700}
+:focus-visible{outline:3px solid rgba(30,107,255,.45);outline-offset:2px}
 
-/* =========================
-   NAVBAR
-========================= */
+.btn-brand{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+.btn-brand:hover,.btn-brand:focus{background:var(--brand-dark);border-color:var(--brand-dark);color:#fff}
+.btn-outline-brand{border-color:var(--brand);color:var(--brand);font-weight:600}
+.btn-outline-brand:hover{background:var(--brand);color:#fff}
+.btn:disabled{opacity:.5}
 
-.main-navbar {
-    background: linear-gradient(90deg, #101828, #182848);
-}
+.topbar{background:var(--ink);color:#c9d3e3;font-size:.8rem;padding:.4rem 0}
+.site-nav{background:#fff;border-bottom:1px solid var(--line);padding:.7rem 0}
+.brand{font-weight:800;font-size:1.4rem;color:var(--ink)!important}
+.brand i{color:var(--brand)}
+.site-nav .nav-link{color:var(--ink);font-weight:500}
+.site-nav .nav-link:hover{color:var(--brand)}
+.search-form .form-control{border-color:var(--line);background:var(--bg)}
+.cart-count{position:absolute;top:0;right:-4px;background:var(--price);color:#fff;font-size:.68rem;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
 
-.navbar-brand {
-    letter-spacing: 1px;
-    font-size: 22px;
-}
+/* Hero */
+.hero{background:var(--ink);color:#fff;border-radius:20px;overflow:hidden;position:relative}
+.hero-inner{padding:3.5rem 3rem;position:relative;z-index:1;max-width:620px}
+.hero h1{font-size:clamp(1.9rem,4vw,3rem);font-weight:800;line-height:1.15}
+.hero p{color:#b9c6dc;font-size:1.05rem}
+.hero-art{position:absolute;right:-40px;top:50%;transform:translateY(-50%);width:46%;opacity:.95}
+.hero-art svg{width:100%;height:auto}
+@media(max-width:991px){.hero-art{display:none}.hero-inner{padding:2.2rem 1.5rem}}
 
-.nav-link {
-    transition: .2s;
-}
+.perks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem}
+.perk{display:flex;gap:.8rem;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem}
+.perk i{font-size:1.6rem;color:var(--brand)}
+.perk b{display:block;font-size:.92rem} .perk span{font-size:.8rem;color:var(--muted)}
 
-.nav-link:hover {
-    color: #0d6efd !important;
-}
+.section-title{display:flex;justify-content:space-between;align-items:end;margin:2.2rem 0 1rem}
+.section-title h2{font-size:1.4rem;margin:0}
 
-/* =========================
-   BANNER
-========================= */
+.cat-tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.2rem;color:var(--ink);height:100%;transition:border-color .15s,transform .15s}
+.cat-tile:hover{border-color:var(--brand);color:var(--ink);transform:translateY(-2px)}
+.cat-tile b{display:block} .cat-tile small{color:var(--muted)}
 
-.hero {
-    background: linear-gradient(120deg, #0d6efd, #182848);
-    color: white;
-    padding: 65px 0;
-}
+/* Product card */
+.product-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:box-shadow .15s,border-color .15s}
+.product-card:hover{border-color:#c5d3ea;box-shadow:0 8px 24px rgba(14,26,43,.08)}
+.pc-img{display:block;aspect-ratio:4/3;background:#eef1f6;position:relative}
+.pc-img img{width:100%;height:100%;object-fit:contain;padding:.6rem}
+.pc-flag{position:absolute;top:10px;left:10px;background:var(--ink);color:#fff;font-size:.72rem;padding:.15rem .55rem;border-radius:20px}
+.pc-body{padding:.9rem 1rem 1rem;display:flex;flex-direction:column;flex:1}
+.pc-cat{font-size:.75rem;color:var(--muted)}
+.pc-title{font-size:.95rem;font-weight:600;margin:.2rem 0 .4rem;line-height:1.35;min-height:2.6em}
+.pc-title a{color:var(--ink)} .pc-title a:hover{color:var(--brand)}
+.pc-price{font-size:1.1rem;font-weight:800;color:var(--price);margin-top:auto}
+.stars{color:#f5a300;letter-spacing:1px}
 
-.hero h1 {
-    font-weight: bold;
-}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.25rem}
+.price-lg{font-size:1.9rem;font-weight:800;color:var(--price)}
+.thumb{width:72px;height:72px;object-fit:contain;background:#eef1f6;border-radius:8px}
+.qty-box{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.qty-box button{border:0;background:#f4f6f9;width:34px;font-weight:700}
+.qty-box input{width:48px;border:0;text-align:center;font-weight:600;-moz-appearance:textfield}
+.qty-box input::-webkit-outer-spin-button,.qty-box input::-webkit-inner-spin-button{-webkit-appearance:none}
+.desc{white-space:pre-line;line-height:1.7}
 
-.hero p {
-    color: #e0e7ff;
-}
+.auth-card{max-width:460px;margin:1rem auto}
+.timeline{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}
+.timeline li{padding:0 0 1rem 1.1rem;position:relative}
+.timeline li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
 
-/* =========================
-   SẢN PHẨM
-========================= */
+.site-footer{background:var(--ink);color:#b9c6dc}
+.site-footer h6{color:#fff;font-weight:600} .site-footer a{color:#b9c6dc}
+.site-footer a:hover{color:#fff} .site-footer .brand{color:#fff!important}
+.site-footer hr{border-color:#26364f}
 
-.product-card {
-    height: 100%;
-    transition: .2s;
-    border: 0;
-    box-shadow: 0 4px 15px #0001;
-    border-radius: 12px;
-    overflow: hidden;
-}
-
-.product-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 20px #0002;
-}
-
-.product-image {
-    height: 210px;
-    width: 100%;
-    object-fit: contain;
-    background: white;
-    padding: 12px;
-}
-
-.product-card .card-body {
-    display: flex;
-    flex-direction: column;
-}
-
-.product-card .card-title {
-    font-weight: bold;
-}
-
-.price {
-    color: #dc3545;
-    font-weight: bold;
-    font-size: 18px;
-}
-
-/* =========================
-   DANH MỤC
-========================= */
-
-.category-box {
-    border: 0;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px #0001;
-}
-
-/* =========================
-   AVATAR
-========================= */
-
-.avatar {
-    width: 42px;
-    height: 42px;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-}
-
-/* =========================
-   PROFILE
-========================= */
-
-.profile-box {
-    min-width: 260px;
-    border-radius: 12px;
-}
-
-.dropdown-menu {
-    border-radius: 10px;
-}
-
-.dropdown-item:hover {
-    background: #f1f3f5;
-}
-
-/* =========================
-   FORM
-========================= */
-
-.auth-card {
-    max-width: 480px;
-    margin: 40px auto;
-}
-
-.form-control {
-    border-radius: 8px;
-}
-
-.btn {
-    border-radius: 8px;
-}
-
-/* =========================
-   FOOTER
-========================= */
-
-.footer {
-    background: #101828;
-    color: white;
-}
-
-.footer a {
-    color: #adb5bd;
-    text-decoration: none;
-}
-
-.footer a:hover {
-    color: white;
-}
-
-/* =========================
-   RESPONSIVE
-========================= */
-
-@media (max-width: 768px) {
-    .hero {
-        padding: 35px 0;
-    }
-
-    .product-image {
-        height: 180px;
-    }
-}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

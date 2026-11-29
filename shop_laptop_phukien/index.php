@@ -1,265 +1,45 @@
-
 <?php
-require_once __DIR__ . '/includes/functions.php';
-
-$danhmuc = get_categories($pdo);
-$sanpham = get_products($pdo, 8);
-
-require_once __DIR__ . '/includes/header.php';
+require_once __DIR__ . '/config/app.php';
+require_once ROOT_PATH . '/includes/product_card.php';
+$pageTitle = 'Laptop & phụ kiện chính hãng';
+$new = SanPham::search(['visible' => true, 'sort' => 'moi'], 1, 8)['rows'];
+$best = SanPham::bestSellers(4);
+$cats = DanhMuc::all(true);
+include ROOT_PATH . '/includes/header.php';
 ?>
-
-<!-- BANNER -->
-
-<section class="hero">
-    <div class="container">
-
-        <div class="row align-items-center">
-
-            <div class="col-lg-7">
-
-                <h1 class="display-5 fw-bold">
-                    PHONG COMPUTER
-                </h1>
-
-                <h3>
-                    Công nghệ cho mọi nhu cầu
-                </h3>
-
-                <p class="mt-3">
-                    Laptop, máy tính và phụ kiện công nghệ
-                    dành cho học tập, làm việc và giải trí.
-                </p>
-
-                <a href="/shop_laptop_phukien/sanpham.php"
-                   class="btn btn-light btn-lg mt-3">
-
-                    <i class="bi bi-bag"></i>
-                    Khám phá sản phẩm
-
-                </a>
-
-            </div>
-
-            <div class="col-lg-5 text-center mt-4 mt-lg-0">
-
-                <i class="bi bi-laptop"
-                   style="font-size:180px"></i>
-
-            </div>
-
-        </div>
-
+<div class="container">
+  <section class="hero">
+    <div class="hero-inner">
+      <h1>Laptop chuẩn cấu hình, phụ kiện đúng nhu cầu.</h1>
+      <p>Hàng chính hãng, bảo hành rõ ràng, giá niêm yết minh bạch. Đặt hôm nay, nhận hàng trong 1–3 ngày.</p>
+      <a class="btn btn-brand btn-lg" href="<?= url('pages/sanpham.php') ?>">Xem sản phẩm</a>
     </div>
-</section>
-
-<!-- DANH MỤC -->
-
-<div class="container mt-5">
-
-    <h3 class="fw-bold mb-4">
-        <i class="bi bi-grid"></i>
-        Danh mục sản phẩm
-    </h3>
-
-    <div class="row g-3">
-
-        <?php foreach ($danhmuc as $dm): ?>
-
-            <div class="col-6 col-md-4 col-lg-3">
-
-                <a href="/shop_laptop_phukien/sanpham.php?danhmuc=<?= (int)$dm['MaDanhMuc'] ?>"
-                   class="text-decoration-none text-dark">
-
-                    <div class="card category-box h-100">
-
-                        <div class="card-body text-center">
-
-                            <i class="bi bi-box-seam text-primary"
-                               style="font-size:35px"></i>
-
-                            <h6 class="mt-3 fw-bold">
-                                <?= e($dm['TenDanhMuc']) ?>
-                            </h6>
-
-                        </div>
-
-                    </div>
-
-                </a>
-
-            </div>
-
-        <?php endforeach; ?>
-
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 520 340" fill="none"><rect x="90" y="40" width="340" height="215" rx="16" fill="#16294a" stroke="#1e6bff" stroke-width="4"/><rect x="110" y="60" width="300" height="175" rx="6" fill="#0b1426"/><path d="M135 205l45-60 38 38 35-52 60 74" stroke="#1e6bff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="355" cy="105" r="14" fill="#ff6a00"/><path d="M40 275h440l-26 28H66z" fill="#1e6bff" opacity=".85"/></svg>
     </div>
+  </section>
 
+  <div class="perks mt-4">
+    <div class="perk"><i class="bi bi-patch-check"></i><div><b>Chính hãng 100%</b><span>Hóa đơn VAT đầy đủ</span></div></div>
+    <div class="perk"><i class="bi bi-truck"></i><div><b>Giao nhanh toàn quốc</b><span>Miễn phí từ <?= money(FREE_SHIP_FROM) ?></span></div></div>
+    <div class="perk"><i class="bi bi-shield-check"></i><div><b>Bảo hành tận nơi</b><span>Đổi mới trong 7 ngày lỗi NSX</span></div></div>
+    <div class="perk"><i class="bi bi-headset"></i><div><b>Hỗ trợ <?= SHOP_PHONE ?></b><span>8:00 – 21:00 mỗi ngày</span></div></div>
+  </div>
+
+  <div class="section-title"><h2>Danh mục sản phẩm</h2></div>
+  <div class="row g-3">
+    <?php foreach ($cats as $c): ?>
+      <div class="col-6 col-md-4 col-lg-2"><a class="cat-tile" href="<?= url('pages/sanpham.php?danhmuc=' . $c['MaDanhMuc']) ?>"><b><?= e($c['TenDanhMuc']) ?></b><small><?= $c['SoSP'] ?> sản phẩm</small></a></div>
+    <?php endforeach; ?>
+  </div>
+
+  <div class="section-title"><h2>Sản phẩm mới</h2><a href="<?= url('pages/sanpham.php?sort=moi') ?>">Xem tất cả</a></div>
+  <div class="row g-3"><?php foreach ($new as $p) product_card($p); ?></div>
+  <?php if (!$new): ?><div class="box text-center text-muted">Chưa có sản phẩm nào. Hãy chạy <code>install.php</code> để nạp dữ liệu mẫu.</div><?php endif; ?>
+
+  <?php if ($best): ?>
+  <div class="section-title"><h2>Bán chạy</h2></div>
+  <div class="row g-3"><?php foreach ($best as $p) product_card($p); ?></div>
+  <?php endif; ?>
 </div>
-
-<!-- SẢN PHẨM -->
-
-<section class="container mt-5" id="sanpham">
-
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
-        <h3 class="fw-bold">
-            <i class="bi bi-stars"></i>
-            Sản phẩm mới
-        </h3>
-
-        <a href="/shop_laptop_phukien/sanpham.php"
-           class="btn btn-outline-primary">
-
-            Xem tất cả
-            <i class="bi bi-arrow-right"></i>
-
-        </a>
-
-    </div>
-
-    <div class="row g-4">
-
-        <?php foreach ($sanpham as $sp): ?>
-
-            <div class="col-6 col-md-4 col-lg-3">
-
-                <div class="card product-card">
-
-                    <?php
-                    $img = !empty($sp['HinhAnh'])
-                        ? '/shop_laptop_phukien/' . ltrim($sp['HinhAnh'], '/')
-                        : '';
-                    ?>
-
-                    <?php if ($img): ?>
-
-                        <img src="<?= e($img) ?>"
-                             class="product-image"
-                             alt="<?= e($sp['TenSanPham']) ?>"
-                             onerror="this.onerror=null;this.src='/shop_laptop_phukien/assets/images/no-image.jpg';">
-
-                    <?php else: ?>
-
-                        <img src="/shop_laptop_phukien/assets/images/no-image.jpg"
-                             class="product-image"
-                             alt="Không có ảnh">
-
-                    <?php endif; ?>
-
-                    <div class="card-body">
-
-                        <div class="small text-muted mb-2">
-                            <?= e($sp['TenDanhMuc']) ?>
-                        </div>
-
-                        <h6 class="card-title">
-                            <?= e($sp['TenSanPham']) ?>
-                        </h6>
-
-                        <div class="price mb-2">
-                            <?= format_price($sp['GiaBan']) ?>
-                        </div>
-
-                        <div class="small text-muted mb-3">
-                            Còn <?= (int)$sp['SoLuongTon'] ?> sản phẩm
-                        </div>
-
-                        <a href="/shop_laptop_phukien/chitietsanpham.php?id=<?= (int)$sp['MaSanPham'] ?>"
-                           class="btn btn-outline-primary mt-auto">
-
-                            <i class="bi bi-eye"></i>
-                            Chi tiết
-
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        <?php endforeach; ?>
-
-    </div>
-
-</section>
-
-<!-- LỢI ÍCH -->
-
-<section class="container mt-5 mb-5">
-
-    <div class="row g-3">
-
-        <div class="col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body text-center">
-
-                    <i class="bi bi-shield-check text-primary"
-                       style="font-size:40px"></i>
-
-                    <h5 class="mt-3">
-                        Sản phẩm chất lượng
-                    </h5>
-
-                    <p class="text-muted">
-                        Đa dạng thiết bị và phụ kiện công nghệ.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body text-center">
-
-                    <i class="bi bi-truck text-primary"
-                       style="font-size:40px"></i>
-
-                    <h5 class="mt-3">
-                        Hỗ trợ giao hàng
-                    </h5>
-
-                    <p class="text-muted">
-                        Hỗ trợ xử lý đơn hàng thuận tiện.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body text-center">
-
-                    <i class="bi bi-headset text-primary"
-                       style="font-size:40px"></i>
-
-                    <h5 class="mt-3">
-                        Hỗ trợ khách hàng
-                    </h5>
-
-                    <p class="text-muted">
-                        Hỗ trợ giải đáp thông tin sản phẩm.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</section>
-
-<?php require_once __DIR__ . '/includes/footer.php'; ?>
+<?php include ROOT_PATH . '/includes/footer.php'; ?>
