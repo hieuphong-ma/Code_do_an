@@ -84,7 +84,30 @@ class DonHang
                 $up = $pdo->prepare('UPDATE SanPham SET SoLuongTon = SoLuongTon + ? WHERE MaSanPham = ?');
                 foreach ($its->fetchAll() as $i) $up->execute([$i['SoLuong'], $i['MaSanPham']]);
             }
-            $pdo->prepare('UPDATE DonHang SET TrangThai = ?, MaNhanVien = COALESCE(?, MaNhanVien) WHERE MaDonHang = ?')->execute([$new, $nvId, $oid]);
+            $pdo->prepare(
+    'UPDATE DonHang
+     SET TrangThai = ?, MaNhanVien = COALESCE(?, MaNhanVien)
+     WHERE MaDonHang = ?'
+)->execute([$new, $nvId, $oid]);
+
+// Khi admin xác nhận đơn hàng: tự động tạo phiếu xuất
+if ($new === 'DA_XAC_NHAN') {
+    if ($nvId === null) {
+        throw new RuntimeException('Không xác định được nhân viên xác nhận đơn hàng.');
+    }
+
+    Kho::createExportFromOrder($oid, $nvId, $pdo);
+}
+
+// Khi đơn hàng bị hủy hoặc trả hàng: hủy phiếu xuất liên kết
+if (in_array($new, ['DA_HUY', 'TRA_HANG'], true)) {
+    $pdo->prepare(
+        "UPDATE PhieuXuat
+         SET TrangThai = 'DA_HUY'
+         WHERE MaDonHang = ?
+           AND TrangThai = 'DA_XAC_NHAN'"
+    )->execute([$oid]);
+}
 
             // Đồng bộ thanh toán
             if ($new === 'DA_GIAO') {

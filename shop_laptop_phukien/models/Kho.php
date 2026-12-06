@@ -128,4 +128,110 @@ class Kho
         $s->execute([$id]);
         if (!$s->rowCount()) throw new RuntimeException('Chỉ hủy được phiếu đang chờ xác nhận.');
     }
+    /**
+ * Tạo phiếu xuất tự động từ đơn hàng.
+ * Hàm sử dụng transaction đang mở của DonHang::updateStatus().
+ * Không trừ tồn kho vì đơn hàng đã trừ kho khi đặt hàng.
+ */
+/**
+ * Tạo phiếu xuất tự động từ đơn hàng.
+ * Không trừ tồn kho lần nữa.
+ */
+public static function createExportFromOrder(
+    int $oid,
+    int $nvId,
+    ?PDO $pdo = null
+): void {
+    $pdo = $pdo ?? db();
+
+    // Chỉ tự tạo transaction nếu chưa có transaction bên ngoài
+    $ownTransaction = !$pdo->inTransaction();
+
+    if ($ownTransaction) {
+        $pdo->beginTransaction();
+    }
+
+    try {
+        // Kiểm tra phiếu xuất đã tồn tại chưa
+        $check = $pdo->prepare(
+            'SELECT MaPhieuXuat
+             FROM PhieuXuat
+             WHERE MaDonHang = ?
+             FOR UPDATE'
+        );
+        $check->execute([$oid]);
+
+        if ($check->fetchColumn()) {
+            if ($ownTransaction) $pdo->commit();
+            return;
+        }
+
+        // Lấy mã đơn hàng
+        $s = $pdo->prepare(
+            'SELECT MaDonHangCode
+             FROM DonHang
+             WHERE MaDonHang = ?'
+        );
+        $s->execute([$oid]);
+        $order = $s->fetch();
+
+        if (!$order) {
+            throw new RuntimeException('Không tìm thấy đơn hàng.');
+        }
+
+        // Lấy sản phẩm trong đơn
+        $items = $pdo->prepare(
+            'SELECT MaSanPham, SoLuong, TenSanPhamLucDat
+             FROM ChiTietDonHang
+             WHERE MaDonHang = ?'
+        );
+        $items->execute([$oid]);
+        $lines = $items->fetchAll();
+
+        if (!$lines) {
+            throw new RuntimeException('Đơn hàng không có sản phẩm.');
+        }
+
+        // Tạo phiếu xuất đã xác nhận, không trừ tồn kho
+        $pdo->prepare(
+            "INSERT INTO PhieuXuat
+            (MaNhanVien, MaDonHang, MaPhieuXuatCode, LoaiXuat, LyDo, TrangThai)
+            VALUES (?, ?, ?, 'BAN_HANG', ?, 'DA_XAC_NHAN')"
+        )->execute([
+            $nvId,
+            $oid,
+            gen_code('PX'),
+            'Xuất hàng cho đơn hàng ' . $order['MaDonHangCode']
+        ]);
+
+        $exportId = (int)$pdo->lastInsertId();
+
+        // Thêm chi tiết phiếu xuất
+        $ins = $pdo->prepare(
+            'INSERT INTO ChiTietPhieuXuat
+            (MaPhieuXuat, MaSanPham, SoLuong, GhiChu)
+            VALUES (?, ?, ?, ?)'
+        );
+
+        foreach ($lines as $line) {
+            $ins->execute([
+                $exportId,
+                $line['MaSanPham'],
+                $line['SoLuong'],
+                'Xuất theo đơn hàng ' . $order['MaDonHangCode']
+            ]);
+        }
+
+        if ($ownTransaction) {
+            $pdo->commit();
+        }
+
+    } catch (Throwable $e) {
+        if ($ownTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $e;
+    }
+}
 }

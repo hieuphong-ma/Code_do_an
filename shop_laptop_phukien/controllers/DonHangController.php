@@ -58,20 +58,48 @@ public static function customerConfirmReceived(array $user): void
     redirect('pages/taikhoan.php?tab=donhang&id=' . $id);
 }
 
-    public static function handleAdmin(): void
-    {
-        if (!is_post()) return;
-        csrf_check();
-        $id = (int)post('id'); $nv = current_user()['nv_id'];
-        try {
-            if (post('action') === 'status') {
-                DonHang::updateStatus($id, post('status'), $nv, post('note') ?: null);
-                flash('success', 'Đã cập nhật trạng thái đơn hàng.');
-            } elseif (post('action') === 'paid') {
-                DonHang::markPaid($id, $nv);
-                flash('success', 'Đã ghi nhận thanh toán.');
+    
+public static function handleAdmin(): void
+{
+    if (!is_post()) return;
+
+    csrf_check();
+
+    $id = (int)post('id');
+    $nv = (int)current_user()['nv_id'];
+
+    try {
+        if (post('action') === 'status') {
+
+            $newStatus = post('status');
+
+            // Cập nhật trạng thái đơn hàng
+            DonHang::updateStatus(
+                $id,
+                $newStatus,
+                $nv,
+                post('note') ?: null
+            );
+
+            // Nếu đơn hàng được xác nhận thì tạo phiếu xuất kho
+            if ($newStatus === 'DA_XAC_NHAN') {
+                Kho::createExportFromOrder($id, $nv);
             }
-        } catch (RuntimeException $e) { flash('danger', $e->getMessage()); }
-        redirect('admin/donhang/detail.php?id=' . $id);
+
+            flash('success', 'Đã cập nhật trạng thái đơn hàng.');
+
+        } elseif (post('action') === 'paid') {
+
+            DonHang::markPaid($id, $nv);
+
+            flash('success', 'Đã ghi nhận thanh toán.');
+        }
+
+    } catch (RuntimeException $e) {
+        flash('danger', $e->getMessage());
     }
+
+    redirect('admin/donhang/detail.php?id=' . $id);
+}
+
 }

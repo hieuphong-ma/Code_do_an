@@ -36,9 +36,21 @@ include ROOT_PATH . '/includes/header.php';
       <div class="text-muted small mb-2">SKU: <?= e($p['MaSKU']) ?> · Danh mục: <?= e($p['TenDanhMuc']) ?></div>
       <?php if ($reviews): ?><div class="stars mb-2"><?= str_repeat('★', (int)round($avg)) . str_repeat('☆', 5 - (int)round($avg)) ?> <span class="text-muted small"><?= $avg ?>/5 · <?= count($reviews) ?> đánh giá</span></div><?php endif; ?>
       <div class="price-lg mb-3"><?= money($p['GiaBan']) ?></div>
-      <p class="mb-3"><?= $p['SoLuongTon'] > 0
-        ? '<span class="badge text-bg-success">Còn hàng</span> <span class="text-muted small">' . ($p['SoLuongTon'] <= 5 ? 'Chỉ còn ' . $p['SoLuongTon'] . ' sản phẩm' : '') . '</span>'
-        : '<span class="badge text-bg-secondary">Tạm hết hàng</span>' ?></p>
+      
+<p class="mb-3">
+    <?php if ($p['SoLuongTon'] > 0): ?>
+        <span class="badge text-bg-success">Còn hàng</span>
+        <span class="text-muted small ms-2">
+            Số lượng còn: <strong class="text-success">
+                <?= number_format($p['SoLuongTon']) ?>
+            </strong> sản phẩm
+        </span>
+    <?php else: ?>
+        <span class="badge text-bg-secondary">Tạm hết hàng</span>
+        <span class="text-muted small ms-2">Số lượng còn: 0 sản phẩm</span>
+    <?php endif; ?>
+</p>
+
       <?php if (!$u || $u['role'] === 'KHACH_HANG'): ?>
       <form method="post" action="<?= url('pages/giohang.php') ?>" class="d-flex flex-wrap gap-2 align-items-center">
         <?= csrf_field() ?><input type="hidden" name="action" value="add"><input type="hidden" name="id" value="<?= $id ?>">
