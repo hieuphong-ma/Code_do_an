@@ -50,6 +50,17 @@ function csrf_check(): void
     }
 }
 
+/** Thoát ký tự đặc biệt trong LIKE (% và _) để tìm đúng chuỗi người dùng gõ */
+function like_escape(string $s): string { return addcslashes($s, '%_\\'); }
+
+/** Danh mục nào được coi là laptop (hiện form cấu hình RAM/VGA/SSD). Dựa vào tên danh mục bắt đầu bằng "Laptop". */
+function is_laptop_category(string $name): bool { return stripos($name, 'Laptop') === 0; }
+
+/* Tùy chọn cấu hình laptop dùng chung cho form admin và bộ lọc ngoài website */
+const LAPTOP_RAM = ['8GB', '16GB', '32GB', '64GB'];
+const LAPTOP_VGA = ['Onboard', 'RTX 3050', 'RTX 4050', 'RTX 4060', 'RTX 4070', 'RTX 4080', 'RTX 4090'];
+const LAPTOP_SSD = ['256GB', '512GB', '1TB', '2TB'];
+
 function is_post(): bool { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
 function post(string $k, $d = '') { return is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $d; }
 function get(string $k, $d = '') { return is_string($_GET[$k] ?? null) ? trim($_GET[$k]) : $d; }
@@ -67,12 +78,19 @@ function upload_image(array $f, ?string $old = null): ?string
     if ($f['size'] > 3 * 1024 * 1024) throw new RuntimeException('Ảnh tối đa 3MB.');
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$mime] ?? null;
-    if (!$ext) throw new RuntimeException('Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF.');
+    if (!$ext || @getimagesize($f['tmp_name']) === false) throw new RuntimeException('Chỉ chấp nhận ảnh JPG, PNG, WEBP hoặc GIF hợp lệ.');
     if (!is_dir(UPLOAD_PATH)) mkdir(UPLOAD_PATH, 0775, true);
+    // Chặn thực thi script trong thư mục upload (Apache)
+    $ht = UPLOAD_PATH . '.htaccess';
+    if (!is_file($ht)) @file_put_contents($ht, "Options -ExecCGI -Indexes\n<FilesMatch \"\\.(php|phtml|phar|php[0-9]?)$\">\n  Require all denied\n</FilesMatch>\n");
     $name = bin2hex(random_bytes(8)) . '.' . $ext;
     if (!move_uploaded_file($f['tmp_name'], UPLOAD_PATH . $name)) throw new RuntimeException('Không lưu được ảnh.');
-    if ($old && is_file(UPLOAD_PATH . $old)) @unlink(UPLOAD_PATH . $old);
-    return $name;
+    return $name;   // ảnh cũ do nơi gọi xóa SAU khi lưu DB thành công (xem delete_image)
+}
+
+function delete_image(?string $file): void
+{
+    if ($file && basename($file) === $file && is_file(UPLOAD_PATH . $file)) @unlink(UPLOAD_PATH . $file);
 }
 
 /* ---------- Trạng thái ---------- */
@@ -119,6 +137,9 @@ function paginate_html(int $page, int $pages, array $params = []): string
     return $h . '</ul></nav>';
 }
 
-function validate_phone(string $p): bool { return (bool)preg_match('/^0\d{9}$/', $p); }
+function validate_phone(string $p): bool
+{
+    return (bool)preg_match('/^0\d{9,10}$/', $p);
+}
 
 function gen_code(string $prefix): string { return $prefix . date('ymdHis') . random_int(100, 999); }

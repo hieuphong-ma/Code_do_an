@@ -1,10 +1,27 @@
 <?php
 class AuthController
 {
-    private static function validPassword(string $p): ?string
+    /** Quy tắc mật khẩu dùng chung cho đăng ký, đổi/đặt lại mật khẩu và tạo nhân viên. */
+    public static function validPassword(string $p): ?string
     {
-        if (strlen($p) < 6) return 'Mật khẩu phải có ít nhất 6 ký tự.';
+        if (mb_strlen($p) < 8) return 'Mật khẩu phải có ít nhất 8 ký tự.';
+        if (!preg_match('/[^A-Za-z0-9]/', $p)) return 'Mật khẩu phải có ít nhất 1 ký tự đặc biệt (ví dụ: ! @ # $ %).';
         return null;
+    }
+
+    /** Số giây còn bị chặn cho một loại thao tác (0 = chưa bị chặn). Đếm theo phiên. */
+    private static function throttle(string $key): int
+    {
+        return max(0, ($_SESSION["block_$key"] ?? 0) - time());
+    }
+
+    private static function failed(string $key, int $max = 5, int $lockSeconds = 60): void
+    {
+        $_SESSION["fail_$key"] = ($_SESSION["fail_$key"] ?? 0) + 1;
+        if ($_SESSION["fail_$key"] >= $max) {
+            $_SESSION["block_$key"] = time() + $lockSeconds;
+            $_SESSION["fail_$key"] = 0;
+        }
     }
 
     public static function startSession(array $tk): void
@@ -29,18 +46,16 @@ class AuthController
     /** @return string|null thông báo lỗi; thành công thì chuyển hướng */
     public static function login(): ?string
     {
-        $now = time();
-        if (($_SESSION['login_block'] ?? 0) > $now) {
-            return 'Bạn đã nhập sai quá nhiều lần. Thử lại sau ' . ($_SESSION['login_block'] - $now) . ' giây.';
+        if ($wait = self::throttle('login')) {
+            return 'Bạn đã nhập sai quá nhiều lần. Thử lại sau ' . $wait . ' giây.';
         }
         $tk = TaiKhoan::findByLogin(post('login'));
         if (!$tk || !password_verify($_POST['password'] ?? '', $tk['MatKhau'])) {
-            $_SESSION['login_fail'] = ($_SESSION['login_fail'] ?? 0) + 1;
-            if ($_SESSION['login_fail'] >= 5) { $_SESSION['login_block'] = $now + 60; $_SESSION['login_fail'] = 0; }
+            self::failed('login');
             return 'Tên đăng nhập hoặc mật khẩu không đúng.';
         }
         if ($tk['TrangThai'] !== 'HOAT_DONG') return 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ cửa hàng.';
-        unset($_SESSION['login_fail'], $_SESSION['login_block']);
+        unset($_SESSION['fail_login'], $_SESSION['block_login']);
         self::startSession($tk);
         flash('success', 'Xin chào ' . $_SESSION['user']['name'] . '!');
         redirect(safe_next($_GET['next'] ?? null) ?? (is_staff() ? 'admin/index.php' : 'index.php'));
@@ -54,7 +69,7 @@ class AuthController
         if (mb_strlen($name) < 2) return 'Vui lòng nhập họ tên.';
         if (!preg_match('/^[A-Za-z0-9_.]{3,50}$/', $user)) return 'Tên đăng nhập 3–50 ký tự, chỉ gồm chữ không dấu, số, dấu chấm và gạch dưới.';
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return 'Email không hợp lệ.';
-        if (!validate_phone($phone)) return 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 0.';
+        if (!validate_phone($phone)) return 'Số điện thoại phải gồm 10 số và bắt đầu bằng 0.';
         if ($err = self::validPassword($pass)) return $err;
         if ($pass !== $pass2) return 'Mật khẩu nhập lại không khớp.';
         if (TaiKhoan::exists('TenDangNhap', $user)) return 'Tên đăng nhập đã được sử dụng.';
@@ -91,9 +106,13 @@ class AuthController
     /** Quên mật khẩu (không cần gửi mail trên XAMPP): đối chiếu email + số điện thoại đã đăng ký */
     public static function forgot(): ?string
     {
+        if ($wait = self::throttle('forgot')) return 'Bạn thử quá nhiều lần. Vui lòng đợi ' . $wait . ' giây.';
         $tk = TaiKhoan::findByLogin(strtolower(post('email')));
-        if (!$tk || $tk['Email'] !== strtolower(post('email')) || $tk['SoDienThoai'] !== post('sdt')) {
-            return 'Email và số điện thoại không khớp với tài khoản nào.';
+        // Chỉ khách hàng được tự đặt lại bằng email + SĐT. Tài khoản nhân viên/quản trị phải nhờ quản trị viên
+        // đặt lại, vì chỉ cần biết email + SĐT là chiếm được tài khoản quyền cao.
+        if (!$tk || $tk['VaiTro'] !== 'KHACH_HANG' || $tk['Email'] !== strtolower(post('email')) || $tk['SoDienThoai'] !== post('sdt')) {
+            self::failed('forgot', 5, 300);
+            return 'Email và số điện thoại không khớp với tài khoản khách hàng nào.';
         }
         if ($tk['TrangThai'] !== 'HOAT_DONG') return 'Tài khoản đã bị khóa.';
         $_SESSION['reset_uid'] = (int)$tk['MaTaiKhoan'];

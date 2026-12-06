@@ -29,5 +29,5 @@ include ROOT_PATH . '/includes/admin_header.php';
   <?php if (!$res['rows']): ?><tr><td colspan="8" class="text-center text-muted py-4">Không có sản phẩm.</td></tr><?php endif; ?>
   </tbody></table></div></div>
 <div class="mt-3"><?= paginate_html($res['page'], $res['pages'], $keep) ?></div>
-<p class="small text-muted">Sản phẩm không bị xóa mà chỉ ẩn khỏi website để giữ nguyên lịch sử đơn hàng.</p>
+
 <?php include ROOT_PATH . '/includes/admin_footer.php'; ?>

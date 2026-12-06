@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../config/app.php';
 require_staff();
-$products = SanPham::search(['sort' => 'ten'], 1, 1000)['rows'];
+$products = SanPham::options();
 $error = null;
 if (is_post()) {
     csrf_check();
@@ -17,9 +17,13 @@ if (is_post()) {
     if (!$lines) $error = 'Phiếu xuất cần ít nhất một sản phẩm với số lượng lớn hơn 0.';
     elseif (mb_strlen(post('lydo')) < 3) $error = 'Vui lòng nhập lý do xuất kho.';
     else {
-        Kho::createExport((int)current_user()['nv_id'], $type, array_values($lines), post('lydo'));
-        flash('success', 'Đã tạo phiếu xuất. Hãy xác nhận phiếu để trừ tồn kho.');
-        redirect('admin/kho/index.php?tab=xuat');
+        try {
+            Kho::createExport((int)current_user()['nv_id'], $type, array_values($lines), post('lydo'));
+            flash('success', 'Đã tạo phiếu xuất. Hãy xác nhận phiếu để trừ tồn kho.');
+            redirect('admin/kho/index.php?tab=xuat');
+        } catch (PDOException $e) {
+            $error = 'Không thể lưu phiếu xuất: sản phẩm không hợp lệ.';
+        }
     }
 }
 $adminTitle = 'Tạo phiếu xuất kho'; $active = 'kho';

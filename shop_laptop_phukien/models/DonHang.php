@@ -41,10 +41,11 @@ class DonHang
             $oid = (int)$pdo->lastInsertId();
 
             $ins = $pdo->prepare('INSERT INTO ChiTietDonHang (MaDonHang, MaSanPham, TenSanPhamLucDat, MaSKULucDat, SoLuong, DonGia) VALUES (?,?,?,?,?,?)');
-            $dec = $pdo->prepare('UPDATE SanPham SET SoLuongTon = SoLuongTon - ? WHERE MaSanPham = ?');
+            $dec = $pdo->prepare('UPDATE SanPham SET SoLuongTon = SoLuongTon - ? WHERE MaSanPham = ? AND SoLuongTon >= ?');
             foreach ($lines as $l) {
                 $ins->execute([$oid, $l['MaSanPham'], $l['TenSanPham'], $l['MaSKU'], $l['SoLuong'], $l['GiaBan']]);
-                $dec->execute([$l['SoLuong'], $l['MaSanPham']]);
+                $dec->execute([$l['SoLuong'], $l['MaSanPham'], $l['SoLuong']]);
+                if (!$dec->rowCount()) throw new RuntimeException('"' . $l['TenSanPham'] . '" vừa hết hàng, vui lòng kiểm tra lại giỏ.');
             }
             $pdo->prepare('INSERT INTO ThanhToan (MaDonHang, PhuongThuc, SoTien) VALUES (?,?,?)')->execute([$oid, $method, $total]);
             self::log($oid, null, null, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng');
@@ -64,7 +65,7 @@ class DonHang
     }
 
     /** Đổi trạng thái đơn. Hủy/trả hàng sẽ hoàn lại tồn kho. */
-    public static function updateStatus(int $oid, string $new, ?int $nvId = null, ?string $note = null, ?int $onlyCustomer = null): void
+    public static function updateStatus(int $oid, string $new, ?int $nvId = null, ?string $note = null, ?int $onlyCustomer = null, ?array $onlyFrom = null): void
     {
         $pdo = db();
         $pdo->beginTransaction();
@@ -75,6 +76,7 @@ class DonHang
             if (!$o) throw new RuntimeException('Không tìm thấy đơn hàng.');
             if ($onlyCustomer !== null && (int)$o['MaKhachHang'] !== $onlyCustomer) throw new RuntimeException('Bạn không có quyền với đơn này.');
             if (!in_array($new, self::FLOW[$o['TrangThai']] ?? [], true)) throw new RuntimeException('Không thể chuyển trạng thái này.');
+            if ($onlyFrom !== null && !in_array($o['TrangThai'], $onlyFrom, true)) throw new RuntimeException('Đơn hàng đã được xử lý, bạn không thể thực hiện thao tác này. Vui lòng liên hệ cửa hàng.');
 
             if (in_array($new, ['DA_HUY', 'TRA_HANG'], true)) {
                 $its = $pdo->prepare('SELECT MaSanPham, SoLuong FROM ChiTietDonHang WHERE MaDonHang = ?');
@@ -103,8 +105,23 @@ class DonHang
 
     public static function markPaid(int $oid, ?int $nvId): void
     {
-        db()->prepare("UPDATE ThanhToan SET TrangThai='THANH_CONG', NgayThanhToan=NOW() WHERE MaDonHang=? AND TrangThai='CHO_THANH_TOAN'")->execute([$oid]);
-        self::log($oid, $nvId, null, (self::find($oid)['TrangThai'] ?? ''), 'Xác nhận đã nhận thanh toán');
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
+            $s = $pdo->prepare('SELECT TrangThai FROM DonHang WHERE MaDonHang = ? FOR UPDATE');
+            $s->execute([$oid]);
+            $st = $s->fetchColumn();
+            if ($st === false) throw new RuntimeException('Không tìm thấy đơn hàng.');
+            if (in_array($st, ['DA_HUY', 'TRA_HANG'], true)) throw new RuntimeException('Đơn đã hủy/trả hàng, không thể ghi nhận thanh toán.');
+            $u = $pdo->prepare("UPDATE ThanhToan SET TrangThai='THANH_CONG', NgayThanhToan=NOW() WHERE MaDonHang=? AND TrangThai='CHO_THANH_TOAN'");
+            $u->execute([$oid]);
+            if (!$u->rowCount()) throw new RuntimeException('Đơn này không có khoản nào đang chờ thanh toán.');
+            self::log($oid, $nvId, $st, $st, 'Xác nhận đã nhận thanh toán');
+            $pdo->commit();
+        } catch (Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
     }
 
     public static function find(int $id): ?array
@@ -153,7 +170,8 @@ class DonHang
         if (($f['status'] ?? '') !== '') { $w[] = 'd.TrangThai = ?'; $p[] = $f['status']; }
         if (($f['q'] ?? '') !== '') {
             $w[] = '(d.MaDonHangCode LIKE ? OR d.HoTenNguoiNhan LIKE ? OR d.SoDienThoaiNhan LIKE ?)';
-            array_push($p, "%{$f['q']}%", "%{$f['q']}%", "%{$f['q']}%");
+            $like = '%' . like_escape($f['q']) . '%';
+            array_push($p, $like, $like, $like);
         }
         if (($f['from'] ?? '') !== '') { $w[] = 'DATE(d.NgayDat) >= ?'; $p[] = $f['from']; }
         if (($f['to'] ?? '') !== '') { $w[] = 'DATE(d.NgayDat) <= ?'; $p[] = $f['to']; }

@@ -48,7 +48,7 @@
               <li><a class="dropdown-item" href="<?= url('pages/taikhoan.php?tab=donhang') ?>"><i class="bi bi-box-seam"></i> Đơn hàng</a></li>
             <?php endif; ?>
             <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item" href="<?= url('auth/logout.php') ?>"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a></li>
+            <li><form method="post" action="<?= url('auth/logout.php') ?>"><?= csrf_field() ?><button class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button></form></li>
           </ul>
         </li>
         <?php else: ?>

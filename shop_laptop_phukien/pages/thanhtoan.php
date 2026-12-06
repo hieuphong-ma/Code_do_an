@@ -21,7 +21,7 @@ include ROOT_PATH . '/includes/header.php';
         <h2 class="h6 mb-3">Thông tin giao hàng</h2>
         <div class="row g-3">
           <div class="col-md-6"><label class="form-label">Họ tên người nhận</label><input class="form-control" name="ten" value="<?= e($v('ten', $kh['HoTen'])) ?>" required></div>
-          <div class="col-md-6"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="10" value="<?= e($v('sdt', $kh['SoDienThoai'] ?? '')) ?>" required></div>
+          <div class="col-md-6"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="11" value="<?= e($v('sdt', $kh['SoDienThoai'] ?? '')) ?>" required></div>
           <div class="col-12"><label class="form-label">Địa chỉ giao hàng</label><input class="form-control" name="diachi" value="<?= e($v('diachi', $kh['DiaChi'] ?? '')) ?>" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" required></div>
           <div class="col-12"><label class="form-label">Ghi chú (không bắt buộc)</label><textarea class="form-control" name="ghichu" rows="2"><?= e($v('ghichu')) ?></textarea></div>
         </div>

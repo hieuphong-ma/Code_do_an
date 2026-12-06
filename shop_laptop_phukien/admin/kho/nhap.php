@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../config/app.php';
 require_staff();
 $suppliers = Kho::suppliers(true);
-$products = SanPham::search(['sort' => 'ten'], 1, 1000)['rows'];
+$products = SanPham::options();
 $error = null;
 if (is_post()) {
     csrf_check();
@@ -14,9 +14,13 @@ if (is_post()) {
     if (!(int)post('ncc')) $error = 'Vui lòng chọn nhà cung cấp.';
     elseif (!$lines) $error = 'Phiếu nhập cần ít nhất một sản phẩm với số lượng lớn hơn 0.';
     else {
-        Kho::createImport((int)post('ncc'), (int)current_user()['nv_id'], array_values($lines), post('ghichu'));
-        flash('success', 'Đã tạo phiếu nhập. Hãy xác nhận phiếu để cộng tồn kho.');
-        redirect('admin/kho/index.php?tab=nhap');
+        try {
+            Kho::createImport((int)post('ncc'), (int)current_user()['nv_id'], array_values($lines), post('ghichu'));
+            flash('success', 'Đã tạo phiếu nhập. Hãy xác nhận phiếu để cộng tồn kho.');
+            redirect('admin/kho/index.php?tab=nhap');
+        } catch (PDOException $e) {
+            $error = 'Không thể lưu phiếu nhập: nhà cung cấp hoặc sản phẩm không hợp lệ.';
+        }
     }
 }
 $adminTitle = 'Tạo phiếu nhập kho'; $active = 'kho';

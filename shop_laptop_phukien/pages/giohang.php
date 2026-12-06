@@ -42,7 +42,8 @@ include ROOT_PATH . '/includes/header.php';
         <div class="flex-grow-1" style="min-width:180px">
           <a class="fw-semibold text-dark" href="<?= url('pages/chitietsanpham.php?id=' . $i['MaSanPham']) ?>"><?= e($i['TenSanPham']) ?></a>
           <div class="text-muted small"><?= money($i['GiaBan']) ?></div>
-          <?php if ($bad): ?><div class="text-danger small">Chỉ còn <?= (int)$i['SoLuongTon'] ?> sản phẩm — hãy giảm số lượng.</div><?php endif; ?>
+          <?php if ($i['TrangThai'] !== 'HIEN'): ?><div class="text-danger small">Sản phẩm đã ngừng kinh doanh — hãy xóa khỏi giỏ.</div>
+          <?php elseif ($bad): ?><div class="text-danger small">Chỉ còn <?= (int)$i['SoLuongTon'] ?> sản phẩm — hãy giảm số lượng.</div><?php endif; ?>
         </div>
         <form method="post" data-autosubmit>
           <?= csrf_field() ?><input type="hidden" name="action" value="update"><input type="hidden" name="id" value="<?= $i['MaSanPham'] ?>">
@@ -60,7 +61,9 @@ include ROOT_PATH . '/includes/header.php';
       <div class="d-flex justify-content-between"><span>Phí vận chuyển</span><span><?= $ship ? money($ship) : 'Miễn phí' ?></span></div>
       <?php if ($ship): ?><div class="small text-muted">Mua thêm <?= money(FREE_SHIP_FROM - $sub) ?> để được miễn phí vận chuyển.</div><?php endif; ?>
       <hr><div class="d-flex justify-content-between fw-bold fs-5"><span>Tổng cộng</span><span class="text-danger"><?= money($sub + $ship) ?></span></div>
-      <a class="btn btn-brand w-100 mt-3" href="<?= url('pages/thanhtoan.php') ?>">Tiến hành thanh toán</a>
+      <?php $hasBad = (bool)array_filter($items, fn($i) => $i['TrangThai'] !== 'HIEN' || $i['SoLuongTon'] < $i['SoLuong']); ?>
+      <a class="btn btn-brand w-100 mt-3 <?= $hasBad ? 'disabled' : '' ?>" <?= $hasBad ? 'aria-disabled="true" tabindex="-1"' : '' ?> href="<?= url('pages/thanhtoan.php') ?>">Tiến hành thanh toán</a>
+      <?php if ($hasBad): ?><div class="small text-danger mt-1">Vui lòng xử lý các sản phẩm được báo đỏ trước khi thanh toán.</div><?php endif; ?>
       <form method="post" class="mt-2" data-confirm="Xóa toàn bộ giỏ hàng?"><?= csrf_field() ?><input type="hidden" name="action" value="clear"><button class="btn btn-link btn-sm text-muted w-100">Xóa giỏ hàng</button></form>
     </div></div>
   </div>

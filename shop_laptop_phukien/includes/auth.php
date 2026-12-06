@@ -4,6 +4,25 @@
 if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
 
 function current_user(): ?array { return $_SESSION['user'] ?? null; }
+
+/** Mỗi 60 giây đối chiếu lại tài khoản trong DB: bị khóa → đăng xuất; đổi vai trò → cập nhật. */
+function auth_revalidate(): void
+{
+    $u = $_SESSION['user'] ?? null;
+    if (!$u || time() - ($u['checked'] ?? 0) < 60) return;
+    try {
+        $s = db()->prepare('SELECT VaiTro, TrangThai FROM TaiKhoan WHERE MaTaiKhoan = ?');
+        $s->execute([$u['id']]);
+        $tk = $s->fetch();
+    } catch (Throwable $e) { return; }   // lỗi DB tạm thời: giữ nguyên phiên
+    if (!$tk || $tk['TrangThai'] !== 'HOAT_DONG') {
+        unset($_SESSION['user']);
+        flash('warning', 'Tài khoản của bạn đã bị khóa hoặc không còn tồn tại.');
+        return;
+    }
+    $_SESSION['user']['role'] = $tk['VaiTro'];
+    $_SESSION['user']['checked'] = time();
+}
 function is_staff(): bool { return in_array(current_user()['role'] ?? '', ['NHAN_VIEN', 'QUAN_TRI'], true); }
 function is_admin(): bool { return (current_user()['role'] ?? '') === 'QUAN_TRI'; }
 

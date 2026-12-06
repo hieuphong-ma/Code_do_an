@@ -14,7 +14,7 @@ include ROOT_PATH . '/includes/header.php';
   <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
-    <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input class="form-control" type="password" name="password" minlength="6" required></div>
+    <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input class="form-control" type="password" name="password" minlength="8" required></div>
     <div class="mb-3"><label class="form-label">Nhập lại mật khẩu</label><input class="form-control" type="password" name="password2" required></div>
     <button class="btn btn-brand w-100">Lưu mật khẩu</button>
   </form>

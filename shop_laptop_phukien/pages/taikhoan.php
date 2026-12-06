@@ -1,8 +1,11 @@
 <?php
 require_once __DIR__ . '/../config/app.php';
 require_customer();
-$u = current_user(); $khId = (int)$u['kh_id'];
+$u = current_user();
+$khId = (int)$u['kh_id'];
+
 DonHangController::customerCancel($u);
+DonHangController::customerConfirmReceived($u);
 
 $msg = null;
 if (is_post() && post('action') === 'profile') {
@@ -47,7 +50,7 @@ include ROOT_PATH . '/includes/header.php';
         <div class="col-md-6"><label class="form-label">Tên đăng nhập</label><input class="form-control" value="<?= e($kh['TenDangNhap']) ?>" disabled></div>
         <div class="col-md-6"><label class="form-label">Họ tên</label><input class="form-control" name="hoten" value="<?= e($kh['HoTen']) ?>" required></div>
         <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="<?= e($kh['Email']) ?>" required></div>
-        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="10" value="<?= e($kh['SoDienThoai']) ?>" required></div>
+        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="11" value="<?= e($kh['SoDienThoai']) ?>" required></div>
         <div class="col-md-6"><label class="form-label">Ngày sinh</label><input class="form-control" type="date" name="ngaysinh" value="<?= e($kh['NgaySinh']) ?>"></div>
         <div class="col-md-6"><label class="form-label">Giới tính</label><select class="form-select" name="gioitinh"><option value="">—</option>
           <?php foreach (['NAM' => 'Nam', 'NU' => 'Nữ', 'KHAC' => 'Khác'] as $k => $l): ?><option value="<?= $k ?>" <?= $kh['GioiTinh'] === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
@@ -59,7 +62,7 @@ include ROOT_PATH . '/includes/header.php';
       <div class="box" style="max-width:480px"><h1 class="h5 mb-3">Đổi mật khẩu</h1>
       <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="password">
         <div class="mb-3"><label class="form-label">Mật khẩu hiện tại</label><input class="form-control" type="password" name="old" required></div>
-        <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input class="form-control" type="password" name="password" minlength="6" required></div>
+        <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input class="form-control" type="password" name="password" minlength="8" required></div>
         <div class="mb-3"><label class="form-label">Nhập lại mật khẩu mới</label><input class="form-control" type="password" name="password2" required></div>
         <button class="btn btn-brand">Đổi mật khẩu</button></form></div>
 
@@ -92,12 +95,37 @@ include ROOT_PATH . '/includes/header.php';
         </div>
         <div class="box mb-3"><h2 class="h6">Tiến trình đơn hàng</h2><ul class="timeline mb-0">
           <?php foreach ($hist as $h): ?><li><?= badge($h['TrangThaiMoi']) ?> <small class="text-muted"><?= date('H:i d/m/Y', strtotime($h['ThoiGian'])) ?></small><?php if ($h['GhiChu']): ?><div class="small"><?= e($h['GhiChu']) ?></div><?php endif; ?></li><?php endforeach; ?></ul></div>
-        <div class="d-flex gap-2">
-          <a class="btn btn-outline-secondary" href="?tab=donhang">Tất cả đơn hàng</a>
-          <?php if ($o['TrangThai'] === 'CHO_XAC_NHAN'): ?>
-          <form method="post" data-confirm="Bạn chắc chắn muốn hủy đơn hàng này?"><?= csrf_field() ?><input type="hidden" name="action" value="cancel"><input type="hidden" name="id" value="<?= $oid ?>"><button class="btn btn-outline-danger">Hủy đơn</button></form>
-          <?php endif; ?>
-        </div>
+        
+<div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-secondary" href="?tab=donhang">
+        Tất cả đơn hàng
+    </a>
+
+    <?php if ($o['TrangThai'] === 'DANG_GIAO'): ?>
+        <form method="post"
+              data-confirm="Bạn xác nhận đã nhận đầy đủ sản phẩm?">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="confirm_received">
+            <input type="hidden" name="id" value="<?= $oid ?>">
+
+            <button class="btn btn-success">
+                <i class="bi bi-check-circle"></i>
+                Xác nhận đã nhận hàng
+            </button>
+        </form>
+    <?php endif; ?>
+
+    <?php if ($o['TrangThai'] === 'CHO_XAC_NHAN'): ?>
+        <form method="post"
+              data-confirm="Bạn chắc chắn muốn hủy đơn hàng này?">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="cancel">
+            <input type="hidden" name="id" value="<?= $oid ?>">
+            <button class="btn btn-outline-danger">Hủy đơn hàng</button>
+        </form>
+    <?php endif; ?>
+</div>
+
       <?php else: $orders = DonHang::byCustomer($khId); ?>
         <div class="box"><h1 class="h5 mb-3">Đơn hàng của tôi</h1>
         <?php if (!$orders): ?><p class="text-muted mb-0">Bạn chưa có đơn hàng nào. <a href="<?= url('pages/sanpham.php') ?>">Mua sắm ngay</a></p>

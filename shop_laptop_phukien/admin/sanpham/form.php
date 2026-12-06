@@ -17,14 +17,75 @@ include ROOT_PATH . '/includes/admin_header.php';
   <div class="col-lg-8"><div class="card-box row g-3">
     <div class="col-12"><label class="form-label">Tên sản phẩm</label><input class="form-control" name="TenSanPham" value="<?= e($v('TenSanPham')) ?>" required></div>
     <div class="col-md-6"><label class="form-label">Danh mục</label><select class="form-select" name="MaDanhMuc" required><option value="">— Chọn —</option>
-      <?php foreach ($cats as $c): ?><option value="<?= $c['MaDanhMuc'] ?>" <?= $v('MaDanhMuc') == $c['MaDanhMuc'] ? 'selected' : '' ?>><?= e($c['TenDanhMuc']) ?></option><?php endforeach; ?></select></div>
+      <?php foreach ($cats as $c): ?>
+    <?php $isLaptop = is_laptop_category($c['TenDanhMuc']); ?>
+    <option
+        value="<?= $c['MaDanhMuc'] ?>"
+        data-laptop="<?= $isLaptop ? '1' : '0' ?>"
+        <?= $v('MaDanhMuc') == $c['MaDanhMuc'] ? 'selected' : '' ?>
+    >
+        <?= e($c['TenDanhMuc']) ?>
+    </option>
+<?php endforeach; ?></select></div>
     <div class="col-md-6"><label class="form-label">Mã SKU</label><input class="form-control text-uppercase" name="MaSKU" value="<?= e($v('MaSKU')) ?>" required></div>
     <div class="col-md-4"><label class="form-label">Giá nhập (₫)</label><input class="form-control" type="number" min="0" step="1000" name="GiaNhap" value="<?= e($v('GiaNhap', 0)) ?>"></div>
     <div class="col-md-4"><label class="form-label">Giá bán (₫)</label><input class="form-control" type="number" min="1" step="1000" name="GiaBan" value="<?= e($v('GiaBan')) ?>" required></div>
     <div class="col-md-4"><label class="form-label">Tồn kho</label>
       <?php if ($id): ?><input class="form-control" value="<?= (int)$sp['SoLuongTon'] ?>" disabled><div class="form-text">Thay đổi tồn kho qua phiếu nhập/xuất.</div>
       <?php else: ?><input class="form-control" type="number" min="0" name="SoLuongTon" value="<?= e($v('SoLuongTon', 0)) ?>"><?php endif; ?></div>
-    <div class="col-12"><label class="form-label">Mô tả</label><textarea class="form-control" name="MoTa" rows="7" placeholder="Cấu hình, tính năng, bảo hành…"><?= e($v('MoTa')) ?></textarea></div>
+   
+<!-- Cấu hình laptop: chỉ hiển thị khi chọn danh mục Laptop -->
+<div id="laptopConfig" class="col-12" style="display:none;">
+    <div class="border rounded p-3 bg-light">
+        <h6 class="mb-3 fw-bold">Cấu hình laptop</h6>
+
+        <div class="row g-3">
+            <!-- RAM -->
+            <div class="col-md-4">
+                <label class="form-label">RAM</label>
+                <select class="form-select" name="RAM">
+                    <option value="">-- Chọn RAM --</option>
+                    <?php foreach (LAPTOP_RAM as $ram): ?>
+                        <option value="<?= $ram ?>"
+                            <?= $v('RAM') === $ram ? 'selected' : '' ?>>
+                            <?= $ram ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <!-- VGA -->
+            <div class="col-md-4">
+                <label class="form-label">Card đồ họa (VGA)</label>
+                <select class="form-select" name="VGA">
+                    <option value="">-- Chọn VGA --</option>
+                    <?php foreach (LAPTOP_VGA as $vga): ?>
+                        <option value="<?= $vga ?>"
+                            <?= $v('VGA') === $vga ? 'selected' : '' ?>>
+                            <?= $vga ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
+            <!-- SSD -->
+            <div class="col-md-4">
+                <label class="form-label">Ổ cứng SSD</label>
+                <select class="form-select" name="SSD">
+                    <option value="">-- Chọn SSD --</option>
+                    <?php foreach (LAPTOP_SSD as $ssd): ?>
+                        <option value="<?= $ssd ?>"
+                            <?= $v('SSD') === $ssd ? 'selected' : '' ?>>
+                            <?= $ssd ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+        <div class="col-12"><label class="form-label">Mô tả</label><textarea class="form-control" name="MoTa" rows="7" placeholder="Cấu hình, tính năng, bảo hành…"><?= e($v('MoTa')) ?></textarea></div>
   </div></div>
   <div class="col-lg-4"><div class="card-box">
     <label class="form-label">Hình ảnh</label>
@@ -35,5 +96,23 @@ include ROOT_PATH . '/includes/admin_header.php';
     <button class="btn btn-brand w-100">Lưu sản phẩm</button>
     <a class="btn btn-link w-100" href="index.php">Hủy</a>
   </div></div>
+  
 </form>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const categorySelect = document.querySelector('select[name="MaDanhMuc"]');
+    const laptopConfig = document.getElementById('laptopConfig');
+
+    function toggleLaptopConfig() {
+        const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+        const isLaptop = selectedOption &&
+            selectedOption.dataset.laptop === '1';
+
+        laptopConfig.style.display = isLaptop ? 'block' : 'none';
+    }
+
+    categorySelect.addEventListener('change', toggleLaptopConfig);
+    toggleLaptopConfig();
+});
+</script>
 <?php include ROOT_PATH . '/includes/admin_footer.php'; ?>

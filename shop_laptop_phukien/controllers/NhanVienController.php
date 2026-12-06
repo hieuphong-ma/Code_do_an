@@ -23,7 +23,7 @@ class NhanVienController
         if (!preg_match('/^[A-Za-z0-9_.]{3,50}$/', $user)) throw new RuntimeException('Tên đăng nhập không hợp lệ.');
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Email không hợp lệ.');
         if ($phone !== '' && !validate_phone($phone)) throw new RuntimeException('Số điện thoại không hợp lệ.');
-        if (strlen($pass) < 6) throw new RuntimeException('Mật khẩu tối thiểu 6 ký tự.');
+        if ($err = AuthController::validPassword($pass)) throw new RuntimeException($err);
         if (TaiKhoan::exists('TenDangNhap', $user)) throw new RuntimeException('Tên đăng nhập đã tồn tại.');
         if (TaiKhoan::exists('Email', $email)) throw new RuntimeException('Email đã tồn tại.');
         $pdo = db();

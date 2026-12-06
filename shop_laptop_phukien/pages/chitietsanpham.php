@@ -17,7 +17,7 @@ if (is_post() && post('action') === 'review') {
 
 $reviews = SanPham::reviews($id);
 $avg = $reviews ? round(array_sum(array_column($reviews, 'SoSao')) / count($reviews), 1) : 0;
-$related = SanPham::related((int)$p['MaDanhMuc'], $id);
+$related = SanPham::relatedByPrice((int)$p['MaDanhMuc'], $id, (float)$p['GiaBan'], 0.20, 4);
 $canReview = $u && $u['role'] === 'KHACH_HANG' && SanPham::hasPurchased((int)$u['kh_id'], $id);
 $pageTitle = $p['TenSanPham'];
 include ROOT_PATH . '/includes/header.php';

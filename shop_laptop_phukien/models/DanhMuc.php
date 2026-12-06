@@ -1,11 +1,14 @@
 <?php
 class DanhMuc
 {
+    private static array $cache = [];
+
     public static function all(bool $onlyVisible = false): array
     {
+        if (isset(self::$cache[(int)$onlyVisible])) return self::$cache[(int)$onlyVisible];
         $sql = 'SELECT d.*, (SELECT COUNT(*) FROM SanPham s WHERE s.MaDanhMuc = d.MaDanhMuc AND s.TrangThai = "HIEN") AS SoSP
                 FROM DanhMuc d' . ($onlyVisible ? ' WHERE d.TrangThai = "HIEN"' : '') . ' ORDER BY d.TenDanhMuc';
-        return db()->query($sql)->fetchAll();
+        return self::$cache[(int)$onlyVisible] = db()->query($sql)->fetchAll();
     }
 
     public static function find(int $id): ?array
@@ -24,6 +27,7 @@ class DanhMuc
 
     public static function save(array $d, int $id = 0): int
     {
+        self::$cache = [];
         if ($id > 0) {
             db()->prepare('UPDATE DanhMuc SET TenDanhMuc=?, MoTa=?, TrangThai=? WHERE MaDanhMuc=?')
                 ->execute([$d['TenDanhMuc'], $d['MoTa'] ?: null, $d['TrangThai'], $id]);
@@ -43,6 +47,7 @@ class DanhMuc
 
     public static function delete(int $id): void
     {
+        self::$cache = [];
         db()->prepare('DELETE FROM DanhMuc WHERE MaDanhMuc = ?')->execute([$id]);
     }
 }

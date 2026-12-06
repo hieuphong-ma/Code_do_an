@@ -11,7 +11,7 @@ if (is_post()) {
         else { $n = $tk['TrangThai'] === 'HOAT_DONG' ? 'KHOA' : 'HOAT_DONG'; TaiKhoan::setStatus($id, $n); flash('success', $n === 'KHOA' ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.'); }
     } elseif (post('action') === 'reset') {
         $pw = $_POST['password'] ?? '';
-        if (strlen($pw) < 6) flash('danger', 'Mật khẩu mới tối thiểu 6 ký tự.');
+        if ($err = AuthController::validPassword($pw)) flash('danger', $err);
         else { TaiKhoan::setPassword($id, $pw); flash('success', 'Đã đặt lại mật khẩu cho @' . $tk['TenDangNhap'] . '.'); }
     }
     redirect($_SERVER['REQUEST_URI']);
@@ -42,7 +42,7 @@ include ROOT_PATH . '/includes/admin_header.php';
 <div class="modal fade" id="rs" tabindex="-1"><div class="modal-dialog modal-sm"><form method="post" class="modal-content">
   <?= csrf_field() ?><input type="hidden" name="action" value="reset"><input type="hidden" name="id" id="rs-id">
   <div class="modal-header"><h5 class="modal-title">Đặt lại mật khẩu <span id="rs-user"></span></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-  <div class="modal-body"><input class="form-control" type="text" name="password" minlength="6" placeholder="Mật khẩu mới" required></div>
+  <div class="modal-body"><input class="form-control" type="text" name="password" minlength="8" placeholder="Mật khẩu mới" required></div>
   <div class="modal-footer"><button class="btn btn-brand">Lưu</button></div></form></div></div>
 <?php $extraScripts = "<script>document.getElementById('rs').addEventListener('show.bs.modal',function(e){var d=e.relatedTarget.dataset;document.getElementById('rs-id').value=d.id;document.getElementById('rs-user').textContent='@'+d.user;});</script>";
 include ROOT_PATH . '/includes/admin_footer.php'; ?>

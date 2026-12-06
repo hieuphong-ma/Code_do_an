@@ -43,7 +43,7 @@ $menu = [
       <div class="ms-auto dropdown">
         <a href="#" class="text-dark dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-person-circle"></i> <?= e($u['name']) ?>
           <span class="badge text-bg-<?= is_admin() ? 'danger' : 'primary' ?>"><?= is_admin() ? 'Quản trị' : 'Nhân viên' ?></span></a>
-        <ul class="dropdown-menu dropdown-menu-end"><li><a class="dropdown-item" href="<?= url('auth/logout.php') ?>">Đăng xuất</a></li></ul>
+        <ul class="dropdown-menu dropdown-menu-end"><li><form method="post" action="<?= url('auth/logout.php') ?>"><?= csrf_field() ?><button class="dropdown-item">Đăng xuất</button></form></li></ul>
       </div>
     </header>
     <div class="adm-content"><?php render_flash(); ?>

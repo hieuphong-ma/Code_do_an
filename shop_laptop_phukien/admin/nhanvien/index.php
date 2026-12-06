@@ -27,8 +27,8 @@ include ROOT_PATH . '/includes/admin_header.php';
     <div class="col-md-6"><label class="form-label">Chức vụ</label><input class="form-control" name="ChucVu" placeholder="Nhân viên bán hàng, Thủ kho…"></div>
     <div class="col-md-4"><label class="form-label">Tên đăng nhập</label><input class="form-control" name="username" required></div>
     <div class="col-md-4"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required></div>
-    <div class="col-md-4"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="10"></div>
-    <div class="col-md-4"><label class="form-label">Mật khẩu</label><input class="form-control" type="password" name="password" minlength="6" required></div>
+    <div class="col-md-4"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="11"></div>
+    <div class="col-md-4"><label class="form-label">Mật khẩu</label><input class="form-control" type="password" name="password" minlength="8" required></div>
     <div class="col-md-4"><label class="form-label">Quyền</label><select class="form-select" name="role"><option value="NHAN_VIEN">Nhân viên</option><option value="QUAN_TRI">Quản trị viên</option></select></div>
     <div class="col-md-4"><label class="form-label">Ngày vào làm</label><input class="form-control" type="date" name="NgayVaoLam" value="<?= date('Y-m-d') ?>"></div>
     <div class="col-12"><label class="form-label">Địa chỉ</label><input class="form-control" name="DiaChi"></div>
