@@ -9,7 +9,7 @@ if (is_post()) {
 
 DanhMucController::handle();
 
-$isAdmin = current_user()['role'] === 'QUAN_TRI';
+$isAdmin = current_user()['role'] === 'ADMIN';
 $list = DanhMuc::all();
 $adminTitle = 'Quản lý danh mục'; $active = 'danhmuc';
 include ROOT_PATH . '/includes/admin_header.php';
