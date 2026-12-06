@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../config/app.php';
-require_staff();
+require_admin();
 $id = (int)get('id');
 $sp = $id ? SanPham::find($id) : null;
 if ($id && !$sp) { flash('danger', 'Không tìm thấy sản phẩm.'); redirect('admin/sanpham/index.php'); }
