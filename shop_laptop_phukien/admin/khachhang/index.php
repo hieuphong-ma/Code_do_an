@@ -21,7 +21,7 @@ include ROOT_PATH . '/includes/admin_header.php';
     <td><?= $k['SoDon'] ?></td><td><?= money($k['TongMua']) ?></td>
     <td><?= $k['TrangThaiTK'] === 'HOAT_DONG' ? '<span class="badge text-bg-success">Hoạt động</span>' : '<span class="badge text-bg-danger">Đã khóa</span>' ?></td>
    <td class="text-end text-nowrap">
-    <?php if (current_user()['role'] === 'ADMIN'): ?>
+    <?php if (current_user()['role'] === 'QUAN_TRI'): ?>
 
         <button class="btn btn-sm btn-outline-primary"
             data-bs-toggle="modal"
@@ -57,7 +57,7 @@ include ROOT_PATH . '/includes/admin_header.php';
   <?php if (!$list): ?><tr><td colspan="6" class="text-center text-muted py-4">Không có khách hàng.</td></tr><?php endif; ?>
 </tbody></table></div></div>
 
-<?php if (current_user()['role'] === 'ADMIN'): ?>
+<?php if (current_user()['role'] === 'QUAN_TRI'): ?>
 
 <div class="modal fade" id="kh" tabindex="-1">
     <div class="modal-dialog">

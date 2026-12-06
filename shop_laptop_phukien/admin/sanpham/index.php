@@ -9,7 +9,7 @@ if (is_post()) {
 
 SanPhamController::handleList();
 
-$isAdmin = current_user()['role'] === 'ADMIN';
+$isAdmin = current_user()['role'] === 'QUAN_TRI';
 $f = ['q' => get('q'), 'danhmuc' => (int)get('danhmuc'), 'status' => get('status'), 'stock' => get('stock'), 'sort' => get('sort', 'moi')];
 $res = SanPham::search($f, max(1, (int)get('page', 1)), 15);
 $cats = DanhMuc::all();

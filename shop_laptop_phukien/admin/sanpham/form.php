@@ -28,7 +28,18 @@ include ROOT_PATH . '/includes/admin_header.php';
     </option>
 <?php endforeach; ?></select></div>
     <div class="col-md-6"><label class="form-label">Mã SKU</label><input class="form-control text-uppercase" name="MaSKU" value="<?= e($v('MaSKU')) ?>" required></div>
-    <div class="col-md-4"><label class="form-label">Giá nhập (₫)</label><input class="form-control" type="number" min="0" step="1000" name="GiaNhap" value="<?= e($v('GiaNhap', 0)) ?>"></div>
+    <div class="col-md-4">
+    <label class="form-label">Giá nhập (₫)</label>
+    <input
+        class="form-control"
+        type="text"
+        value="<?= money($sp['GiaNhap'] ?? 0) ?>"
+        readonly
+    >
+    <div class="form-text">
+        Giá nhập được cập nhật tự động khi xác nhận phiếu nhập kho.
+    </div>
+</div>
     <div class="col-md-4"><label class="form-label">Giá bán (₫)</label><input class="form-control" type="number" min="1" step="1000" name="GiaBan" value="<?= e($v('GiaBan')) ?>" required></div>
     <div class="col-md-4"><label class="form-label">Tồn kho</label>
       <?php if ($id): ?><input class="form-control" value="<?= (int)$sp['SoLuongTon'] ?>" disabled><div class="form-text">Thay đổi tồn kho qua phiếu nhập/xuất.</div>

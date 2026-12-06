@@ -69,7 +69,11 @@ function require_staff(bool $adminOnly = false): void
     if (!is_staff()) { flash('danger', 'Bạn không có quyền truy cập khu vực quản trị.'); redirect('index.php'); }
     if ($adminOnly && !is_admin()) { flash('danger', 'Chỉ quản trị viên mới được dùng chức năng này.'); redirect('admin/index.php'); }
 }
-
+/** Chỉ cho phép quản trị viên truy cập */
+function require_admin(): void
+{
+    require_staff(true);
+}
 /** Chỉ cho phép chuyển hướng nội bộ sau đăng nhập.
  *  REQUEST_URI chỉ là đường dẫn, nên so với phần path của BASE_URL. */
 function safe_next(?string $next): ?string
