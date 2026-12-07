@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/../../config/app.php';
-require_staff();
+require_staff(true);
 $id = (int)get('id');
 $sp = $id ? SanPham::find($id) : null;
 if ($id && !$sp) { flash('danger', 'Không tìm thấy sản phẩm.'); redirect('admin/sanpham/index.php'); }
@@ -30,7 +30,13 @@ include ROOT_PATH . '/includes/admin_header.php';
       <?php /* Không có thuộc tính name: trình duyệt không gửi trường này lên server. Giá nhập chỉ được cập nhật từ phiếu nhập kho. */ ?>
       <input class="form-control" value="<?= number_format((float)($sp['GiaNhap'] ?? 0), 0, ',', '.') ?>" disabled>
       <div class="form-text">Chỉ cập nhật từ phiếu nhập kho.</div></div>
-    <div class="col-md-4"><label class="form-label">Giá bán (₫)</label><input class="form-control" type="number" min="1" step="1000" name="GiaBan" value="<?= e($v('GiaBan')) ?>" required></div>
+    <div class="col-md-4">
+    <label class="form-label">Giá bán (₫)</label>
+    <input class="form-control"
+           value="<?= number_format((float)($sp['GiaBan'] ?? 0), 0, ',', '.') ?>"
+           disabled>
+    <div class="form-text">Giá bán chỉ được cập nhật từ phiếu nhập kho.</div>
+</div>
     <div class="col-md-4"><label class="form-label">Tồn kho</label>
       <?php if ($id): ?><input class="form-control" value="<?= (int)$sp['SoLuongTon'] ?>" disabled><div class="form-text">Thay đổi tồn kho qua phiếu nhập/xuất.</div>
       <?php else: ?><input class="form-control" type="number" min="0" name="SoLuongTon" value="<?= e($v('SoLuongTon', 0)) ?>"><?php endif; ?></div>

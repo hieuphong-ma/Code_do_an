@@ -30,18 +30,113 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
 ?>
 <ul class="nav nav-pills mb-3"><?php foreach ($tabs as $k => $l): ?><li class="nav-item"><a class="nav-link <?= $tab === $k ? 'active' : '' ?>" href="?tab=<?= $k ?>"><?= $l ?></a></li><?php endforeach; ?></ul>
 
+
 <?php if ($tab === 'ton'):
-  $res = SanPham::search(['sort' => 'ton', 'stock' => get('stock'), 'q' => get('q')], max(1, (int)get('page', 1)), 20); ?>
-  <form class="card-box mb-3 row g-2" method="get"><input type="hidden" name="tab" value="ton">
-    <div class="col-md-5"><input class="form-control" name="q" placeholder="Tìm tên hoặc SKU" value="<?= e(get('q')) ?>"></div>
-    <div class="col-md-3"><select class="form-select" name="stock"><option value="">Tất cả</option><option value="low" <?= get('stock') === 'low' ? 'selected' : '' ?>>Sắp hết (1–5)</option><option value="out" <?= get('stock') === 'out' ? 'selected' : '' ?>>Hết hàng</option></select></div>
-    <div class="col-md-4"><button class="btn btn-outline-secondary">Lọc</button>
-      <a class="btn btn-brand" href="nhap.php">Tạo phiếu nhập</a> <a class="btn btn-outline-primary" href="xuat.php">Tạo phiếu xuất</a></div></form>
-  <div class="card-box p-0"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Sản phẩm</th><th>SKU</th><th>Giá nhập</th><th>Tồn</th><th>Giá trị tồn</th></tr></thead><tbody>
-    <?php foreach ($res['rows'] as $p): ?><tr><td><?= e($p['TenSanPham']) ?></td><td><?= e($p['MaSKU']) ?></td><td><?= money($p['GiaNhap']) ?></td>
-      <td><span class="badge text-bg-<?= $p['SoLuongTon'] == 0 ? 'danger' : ($p['SoLuongTon'] <= 5 ? 'warning' : 'light text-dark border') ?>"><?= $p['SoLuongTon'] ?></span></td><td><?= money($p['GiaNhap'] * $p['SoLuongTon']) ?></td></tr><?php endforeach; ?>
-  </tbody></table></div></div>
-  <div class="mt-3"><?= paginate_html($res['page'], $res['pages'], ['tab' => 'ton', 'q' => get('q'), 'stock' => get('stock')]) ?></div>
+    $cats = DanhMuc::all();
+    $danhmuc = (int)get('danhmuc', 0);
+
+    $res = SanPham::search([
+        'sort' => 'ton',
+        'stock' => get('stock'),
+        'q' => get('q'),
+        'danhmuc' => $danhmuc
+    ], max(1, (int)get('page', 1)), 20);
+?>
+<form class="card-box mb-3 row g-2 align-items-end" method="get">
+    <input type="hidden" name="tab" value="ton">
+
+    <!-- Tìm kiếm -->
+    <div class="col-md-3">
+        <label class="form-label">Tìm sản phẩm</label>
+        <input class="form-control"
+               name="q"
+               placeholder="Tên sản phẩm hoặc SKU"
+               value="<?= e(get('q')) ?>">
+    </div>
+
+    <!-- Lọc danh mục -->
+    <div class="col-md-3">
+        <label class="form-label">Danh mục sản phẩm</label>
+        <select class="form-select" name="danhmuc">
+            <option value="0">Tất cả danh mục</option>
+            <?php foreach ($cats as $c): ?>
+                <option value="<?= (int)$c['MaDanhMuc'] ?>"
+                    <?= $danhmuc === (int)$c['MaDanhMuc'] ? 'selected' : '' ?>>
+                    <?= e($c['TenDanhMuc']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <!-- Lọc tồn kho -->
+    <div class="col-md-2">
+        <label class="form-label">Tình trạng tồn kho</label>
+        <select class="form-select" name="stock">
+            <option value="">Tất cả</option>
+            <option value="low" <?= get('stock') === 'low' ? 'selected' : '' ?>>
+                Sắp hết (1–5)
+            </option>
+            <option value="out" <?= get('stock') === 'out' ? 'selected' : '' ?>>
+                Hết hàng
+            </option>
+        </select>
+    </div>
+
+    <!-- Nút chức năng -->
+    <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-outline-secondary">Lọc</button>
+        <a class="btn btn-brand" href="nhap.php">Tạo phiếu nhập</a>
+        <a class="btn btn-outline-primary" href="xuat.php">Tạo phiếu xuất</a>
+    </div>
+</form>
+
+<div class="card-box p-0">
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Sản phẩm</th>
+                    <th>SKU</th>
+                    <th>Giá nhập</th>
+                    <th>Tồn</th>
+                    <th>Giá trị tồn</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($res['rows'] as $p): ?>
+                    <tr>
+                        <td><?= e($p['TenSanPham']) ?></td>
+                        <td><?= e($p['MaSKU']) ?></td>
+                        <td><?= money($p['GiaNhap']) ?></td>
+                        <td>
+                            <span class="badge text-bg-<?= $p['SoLuongTon'] == 0 ? 'danger' : ($p['SoLuongTon'] <= 5 ? 'warning' : 'light text-dark border') ?>">
+                                <?= $p['SoLuongTon'] ?>
+                            </span>
+                        </td>
+                        <td><?= money($p['GiaNhap'] * $p['SoLuongTon']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+
+                <?php if (!$res['rows']): ?>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            Không có sản phẩm phù hợp.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="mt-3">
+    <?= paginate_html($res['page'], $res['pages'], [
+        'tab' => 'ton',
+        'q' => get('q'),
+        'stock' => get('stock'),
+        'danhmuc' => $danhmuc
+    ]) ?>
+</div>
 
 <?php elseif ($tab === 'nhap'): $list = Kho::importList(); ?>
   <div class="d-flex justify-content-end mb-2"><a class="btn btn-brand btn-sm" href="nhap.php"><i class="bi bi-plus-lg"></i> Tạo phiếu nhập</a></div>
@@ -52,7 +147,38 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
       <td class="text-end text-nowrap"><?php if ($p['TrangThai'] === 'TAO_MOI'): ?>
         <form method="post" class="d-inline" data-confirm="Xác nhận nhập kho? Tồn kho sẽ được cộng."><?= csrf_field() ?><input type="hidden" name="action" value="confirm_import"><input type="hidden" name="id" value="<?= $p['MaPhieuNhap'] ?>"><button class="btn btn-sm btn-success">Xác nhận</button></form>
         <form method="post" class="d-inline" data-confirm="Hủy phiếu nhập này?"><?= csrf_field() ?><input type="hidden" name="action" value="cancel_import"><input type="hidden" name="id" value="<?= $p['MaPhieuNhap'] ?>"><button class="btn btn-sm btn-outline-danger">Hủy</button></form><?php endif; ?></td></tr>
-      <tr class="collapse" id="pn<?= $p['MaPhieuNhap'] ?>"><td colspan="7" class="bg-light small"><?php foreach (Kho::importItems($p['MaPhieuNhap']) as $i): ?><div><?= e($i['TenSanPham']) ?> × <?= $i['SoLuong'] ?> @ <?= money($i['DonGiaNhap']) ?> = <?= money($i['ThanhTien']) ?></div><?php endforeach; ?><?php if ($p['GhiChu']): ?><em><?= e($p['GhiChu']) ?></em><?php endif; ?></td></tr>
+      
+<tr class="collapse" id="pn<?= $p['MaPhieuNhap'] ?>">
+    <td colspan="7" class="bg-light small">
+        <?php foreach (Kho::importItems($p['MaPhieuNhap']) as $i): ?>
+            <div class="py-2 border-bottom">
+                <strong><?= e($i['TenSanPham']) ?></strong>
+                <br>
+
+                Số lượng: <?= (int)$i['SoLuong'] ?>
+                <br>
+
+                Giá nhập:
+                <?= money($i['DonGiaNhap']) ?>
+                <br>
+
+                Giá bán:
+                <?= money($i['DonGiaBan']) ?>
+                <br>
+
+                Thành tiền:
+                <strong>
+                    <?= money($i['SoLuong'] * $i['DonGiaNhap']) ?>
+                </strong>
+            </div>
+        <?php endforeach; ?>
+
+        <?php if ($p['GhiChu']): ?>
+            <em>Ghi chú: <?= e($p['GhiChu']) ?></em>
+        <?php endif; ?>
+    </td>
+</tr>
+
     <?php endforeach; ?><?php if (!$list): ?><tr><td colspan="7" class="text-center text-muted py-4">Chưa có phiếu nhập.</td></tr><?php endif; ?>
   </tbody></table></div></div>
 

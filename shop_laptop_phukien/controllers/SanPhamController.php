@@ -5,10 +5,14 @@ class SanPhamController
     
 public static function save(int $id = 0): ?string
 {
+    // Chỉ quản trị viên được thêm hoặc sửa sản phẩm
+    if (!is_admin()) {
+        return 'Bạn không có quyền thêm hoặc sửa sản phẩm.';
+    }
+
     // Lấy thông tin sản phẩm cũ
     $old = $id ? SanPham::find($id) : null;
 
-    // Nhận dữ liệu danh mục
     $maDanhMuc = (int)post('MaDanhMuc');
     $category = DanhMuc::find($maDanhMuc);
 
@@ -16,29 +20,25 @@ public static function save(int $id = 0): ?string
         return 'Vui lòng chọn danh mục.';
     }
 
-    // Kiểm tra danh mục Laptop
     $isLaptop = is_laptop_category($category['TenDanhMuc']);
 
-    // Nhận dữ liệu từ form
     $d = [
         'MaDanhMuc' => $maDanhMuc,
         'TenSanPham' => trim(post('TenSanPham')),
         'MaSKU' => strtoupper(trim(post('MaSKU'))),
         'MoTa' => post('MoTa'),
 
-        // Cấu hình laptop
         'RAM' => $isLaptop ? post('RAM') : null,
         'VGA' => $isLaptop ? post('VGA') : null,
         'SSD' => $isLaptop ? post('SSD') : null,
 
         'GiaNhap' => (float)post('GiaNhap', 0),
-        'GiaBan' => (float)post('GiaBan', 0),
+        'GiaBan' => $id ? (float)($old['GiaBan'] ?? 0) : 0,
 
         'TrangThai' => post('TrangThai') === 'AN' ? 'AN' : 'HIEN',
         'SoLuongTon' => max(0, (int)post('SoLuongTon', 0)),
     ];
 
-    // Kiểm tra dữ liệu
     if (mb_strlen($d['TenSanPham']) < 3) {
         return 'Tên sản phẩm tối thiểu 3 ký tự.';
     }
@@ -51,8 +51,8 @@ public static function save(int $id = 0): ?string
         return 'Mã SKU đã tồn tại.';
     }
 
-    if ($d['GiaBan'] <= 0) {
-        return 'Giá bán phải lớn hơn 0.';
+        if ($id && $d['GiaBan'] < 0) {
+        return 'Giá bán không hợp lệ.';
     }
 
     if ($d['GiaNhap'] < 0) {
@@ -63,7 +63,6 @@ public static function save(int $id = 0): ?string
         return 'Giá vượt quá giới hạn cho phép.';
     }
 
-    // Kiểm tra cấu hình laptop
     if ($isLaptop) {
         if (!in_array($d['RAM'], LAPTOP_RAM, true)) {
             return 'Vui lòng chọn RAM cho laptop.';
@@ -78,7 +77,6 @@ public static function save(int $id = 0): ?string
         }
     }
 
-    // Xử lý hình ảnh
     try {
         $d['HinhAnh'] = upload_image(
             $_FILES['HinhAnh'] ?? [],
@@ -88,16 +86,20 @@ public static function save(int $id = 0): ?string
         return $e->getMessage();
     }
 
-    // Lưu sản phẩm. Ảnh mới đã nằm trên đĩa nên phải dọn nếu lưu DB thất bại;
-    // ảnh cũ chỉ xóa sau khi DB đã cập nhật thành công.
-    $newImage = $d['HinhAnh'] !== ($old['HinhAnh'] ?? null) ? $d['HinhAnh'] : null;
+    $newImage = $d['HinhAnh'] !== ($old['HinhAnh'] ?? null)
+        ? $d['HinhAnh']
+        : null;
+
     try {
         SanPham::save($d, $id);
     } catch (Throwable $e) {
         delete_image($newImage);
         return 'Không thể lưu sản phẩm, vui lòng thử lại.';
     }
-    if ($newImage && !empty($old['HinhAnh'])) delete_image($old['HinhAnh']);
+
+    if ($newImage && !empty($old['HinhAnh'])) {
+        delete_image($old['HinhAnh']);
+    }
 
     flash(
         'success',
@@ -111,16 +113,36 @@ public static function save(int $id = 0): ?string
 
 
     public static function handleList(): void
-    {
-        if (!is_post()) return;
-        csrf_check();
-        if (post('action') === 'toggle') {
-            $sp = SanPham::find((int)post('id'));
-            if ($sp) {
-                SanPham::setStatus((int)$sp['MaSanPham'], $sp['TrangThai'] === 'HIEN' ? 'AN' : 'HIEN');
-                flash('success', $sp['TrangThai'] === 'HIEN' ? 'Đã ẩn sản phẩm khỏi website.' : 'Đã hiển thị sản phẩm trên website.');
-            }
+{
+    if (!is_post()) return;
+
+    csrf_check();
+
+    if (post('action') === 'toggle') {
+
+        // Chỉ quản trị viên được ẩn/hiện sản phẩm
+        if (!is_admin()) {
+            flash('danger', 'Bạn không có quyền thay đổi trạng thái sản phẩm.');
+            redirect('admin/sanpham/index.php');
         }
-        redirect($_SERVER['REQUEST_URI']);
+
+        $sp = SanPham::find((int)post('id'));
+
+        if ($sp) {
+            SanPham::setStatus(
+                (int)$sp['MaSanPham'],
+                $sp['TrangThai'] === 'HIEN' ? 'AN' : 'HIEN'
+            );
+
+            flash(
+                'success',
+                $sp['TrangThai'] === 'HIEN'
+                    ? 'Đã ẩn sản phẩm khỏi website.'
+                    : 'Đã hiển thị sản phẩm trên website.'
+            );
+        }
     }
+
+    redirect($_SERVER['REQUEST_URI']);
+}
 }

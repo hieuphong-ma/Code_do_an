@@ -25,12 +25,26 @@ if (is_post()) {
         // Mỗi dòng phải chọn danh mục và sản phẩm phải thuộc đúng danh mục đó
         $dm = (int)($_POST['dm'][$i] ?? 0);
         if ($dm <= 0 || (int)($catOf[$k] ?? 0) !== $dm) { $badCat = true; continue; }
-        $q = (int)($_POST['qty'][$i] ?? 0); $pr = (float)($_POST['price'][$i] ?? 0);
-        if ($q > 0 && $pr >= 0) $lines[$k] = [$k, $q, $pr];
+        $q  = (int)($_POST['qty'][$i] ?? 0);
+$pr = (float)($_POST['price'][$i] ?? 0);
+$pb = (float)($_POST['sale_price'][$i] ?? 0);
+
+if ($q <= 0 || $pr <= 0 || $pb < 0) {
+    $error = 'Số lượng phải lớn hơn 0, giá nhập phải lớn hơn 0 và giá bán không được âm.';
+    continue;
+}
+
+$lines[$k] = [$k, $q, $pr, $pb];
     }
-    if ($badCat) $error = 'Mỗi dòng cần chọn danh mục và sản phẩm thuộc đúng danh mục đó.';
-    elseif (!(int)post('ncc')) $error = 'Vui lòng chọn nhà cung cấp.';
-    elseif (!$lines) $error = 'Phiếu nhập cần ít nhất một sản phẩm với số lượng lớn hơn 0.';
+    if ($badCat) {
+    $error = 'Mỗi dòng cần chọn danh mục và sản phẩm thuộc đúng danh mục đó.';
+}
+elseif (!$error && !(int)post('ncc')) {
+    $error = 'Vui lòng chọn nhà cung cấp.';
+}
+elseif (!$error && !$lines) {
+    $error = 'Phiếu nhập cần ít nhất một sản phẩm hợp lệ.';
+}
     else {
         try {
             Kho::createImport((int)post('ncc'), (int)current_user()['nv_id'], array_values($lines), post('ghichu'));
@@ -53,14 +67,78 @@ include ROOT_PATH . '/includes/admin_header.php';
     <div class="col-md-8"><label class="form-label">Ghi chú</label><input class="form-control" name="ghichu"></div>
   </div>
   <div id="lines"></div>
-  <template id="line-tpl"><div class="row g-2 mb-2 line">
-    <div class="col-md-6"><select class="form-select" name="sp[]"><option value="">— Chọn danh mục hoặc gõ để tìm sản phẩm —</option></select></div>
-    <div class="col-5 col-md-2"><input class="form-control" type="number" name="qty[]" min="1" placeholder="Số lượng"></div>
-    <div class="col-5 col-md-3"><input class="form-control" type="number" name="price[]" min="0" step="1000" placeholder="Đơn giá nhập"></div>
-    <div class="col-2 col-md-1"><button type="button" class="btn btn-outline-danger rm-line" aria-label="Xóa dòng"><i class="bi bi-x-lg"></i></button></div>
-    <div class="col-md-4 order-first"><select class="form-select dm-sel" name="dm[]"><option value="">— Chọn danh mục —</option><?php foreach ($cats as $c): ?><option value="<?= (int)$c['MaDanhMuc'] ?>"><?= e($c['TenDanhMuc']) ?></option><?php endforeach; ?></select></div>
-    <div class="col-md-8 order-first"><input class="form-control sp-search" type="search" placeholder="Tìm sản phẩm theo tên hoặc mã SKU…" autocomplete="off"></div>
-  </div></template>
+  <template id="line-tpl">
+<div class="row g-2 mb-3 line">
+
+    <!-- Chọn sản phẩm -->
+    <div class="col-md-4">
+        <select class="form-select" name="sp[]">
+            <option value="">— Chọn sản phẩm —</option>
+        </select>
+    </div>
+
+    <!-- Số lượng -->
+    <div class="col-6 col-md-2">
+        <input class="form-control"
+               type="number"
+               name="qty[]"
+               min="1"
+               placeholder="Số lượng"
+               required>
+    </div>
+
+    <!-- Giá nhập -->
+    <div class="col-6 col-md-2">
+        <input class="form-control"
+               type="number"
+               name="price[]"
+               min="1"
+               step="1"
+               placeholder="Giá nhập (₫)"
+               required>
+    </div>
+
+    <!-- Giá bán -->
+    <div class="col-6 col-md-2">
+        <input class="form-control"
+               type="number"
+               name="sale_price[]"
+               min="0"
+               step="1"
+               placeholder="Giá bán (₫)"
+               required>
+    </div>
+
+    <!-- Xóa dòng -->
+    <div class="col-6 col-md-2">
+        <button type="button"
+                class="btn btn-outline-danger rm-line">
+            <i class="bi bi-x-lg"></i> Xóa
+        </button>
+    </div>
+
+    <!-- Danh mục -->
+    <div class="col-md-4 order-first">
+        <select class="form-select dm-sel" name="dm[]">
+            <option value="">— Chọn danh mục —</option>
+            <?php foreach ($cats as $c): ?>
+                <option value="<?= (int)$c['MaDanhMuc'] ?>">
+                    <?= e($c['TenDanhMuc']) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <!-- Tìm kiếm -->
+    <div class="col-md-8 order-first">
+        <input class="form-control sp-search"
+               type="search"
+               placeholder="Tìm sản phẩm theo tên hoặc mã SKU..."
+               autocomplete="off">
+    </div>
+
+</div>
+</template>
   <button type="button" class="btn btn-outline-primary btn-sm" id="add-line"><i class="bi bi-plus"></i> Thêm dòng</button>
   <hr><div class="d-flex justify-content-between align-items-center"><div>Tổng tiền nhập: <b id="total">0₫</b></div>
     <div><a class="btn btn-link" href="index.php?tab=nhap">Hủy</a> <button class="btn btn-brand" <?= $suppliers ? '' : 'disabled' ?>>Lưu phiếu nhập</button></div></div>
@@ -132,4 +210,58 @@ include ROOT_PATH . '/includes/admin_header.php';
   });
 })();
 </script>
+
+<!-- JavaScript tính tổng tiền nhập và định dạng VNĐ -->
+<script>
+(function () {
+    const form = document.querySelector('form.card-box');
+    const totalElement = document.getElementById('total');
+
+    const money = new Intl.NumberFormat('vi-VN', {
+        maximumFractionDigits: 0
+    });
+
+    function updateTotal() {
+        let total = 0;
+
+        document.querySelectorAll('#lines .line').forEach(line => {
+            const qty = Number(line.querySelector('[name="qty[]"]').value) || 0;
+            const price = Number(line.querySelector('[name="price[]"]').value) || 0;
+
+            total += qty * price;
+        });
+
+        totalElement.textContent = money.format(total) + ' ₫';
+    }
+
+    form.addEventListener('input', function (e) {
+        if (e.target.name === 'qty[]' || e.target.name === 'price[]') {
+            updateTotal();
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+        let valid = true;
+
+        document.querySelectorAll('#lines .line').forEach(line => {
+            const qty = Number(line.querySelector('[name="qty[]"]').value);
+            const price = Number(line.querySelector('[name="price[]"]').value);
+            const sale = Number(line.querySelector('[name="sale_price[]"]').value);
+
+            if (!Number.isFinite(qty) || !Number.isFinite(price) ||
+                !Number.isFinite(sale) || qty <= 0 || price <= 0 || sale < 0) {
+                valid = false;
+            }
+        });
+
+        if (!valid) {
+            e.preventDefault();
+            alert('Vui lòng kiểm tra số lượng, giá nhập và giá bán!');
+        }
+    });
+
+    updateTotal();
+})();
+</script>
+
 <?php include ROOT_PATH . '/includes/admin_footer.php'; ?>

@@ -26,45 +26,139 @@ class Kho
             ORDER BY p.NgayNhap DESC LIMIT 100')->fetchAll();
     }
 
-    public static function importItems(int $id): array
-    {
-        $s = db()->prepare('SELECT c.*, s.TenSanPham, s.MaSKU FROM ChiTietPhieuNhap c JOIN SanPham s ON s.MaSanPham = c.MaSanPham WHERE c.MaPhieuNhap = ?');
-        $s->execute([$id]);
-        return $s->fetchAll();
-    }
+    
+public static function importItems(int $id): array
+{
+    $s = db()->prepare(
+        'SELECT
+            c.MaPhieuNhap,
+            c.MaSanPham,
+            c.SoLuong,
+            c.DonGiaNhap,
+            c.DonGiaBan,
+            (c.SoLuong * c.DonGiaNhap) AS ThanhTien,
+            s.TenSanPham,
+            s.MaSKU
+         FROM ChiTietPhieuNhap c
+         JOIN SanPham s ON s.MaSanPham = c.MaSanPham
+         WHERE c.MaPhieuNhap = ?'
+    );
+
+    $s->execute([$id]);
+
+    return $s->fetchAll(PDO::FETCH_ASSOC);
+}
+
 
     /** $lines = [[sp, soluong, dongia], ...] */
-    public static function createImport(int $supplierId, int $nvId, array $lines, ?string $note): int
-    {
-        $pdo = db();
-        $pdo->beginTransaction();
-        try {
-            $total = array_sum(array_map(fn($l) => $l[1] * $l[2], $lines));
-            $pdo->prepare('INSERT INTO PhieuNhap (MaNhaCungCap, MaNhanVien, MaPhieuNhapCode, TongTienNhap, GhiChu) VALUES (?,?,?,?,?)')
-                ->execute([$supplierId, $nvId, gen_code('PN'), $total, $note ?: null]);
-            $id = (int)$pdo->lastInsertId();
-            $ins = $pdo->prepare('INSERT INTO ChiTietPhieuNhap (MaPhieuNhap, MaSanPham, SoLuong, DonGiaNhap) VALUES (?,?,?,?)');
-            foreach ($lines as $l) $ins->execute([$id, $l[0], $l[1], $l[2]]);
-            $pdo->commit();
-            return $id;
-        } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
+    
+
+public static function createImport(int $supplierId, int $nvId, array $lines, ?string $note): int
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+
+    try {
+        $total = array_sum(array_map(
+            fn($l) => $l[1] * $l[2],
+            $lines
+        ));
+
+        $pdo->prepare(
+            'INSERT INTO PhieuNhap
+            (MaNhaCungCap, MaNhanVien, MaPhieuNhapCode, TongTienNhap, GhiChu)
+            VALUES (?,?,?,?,?)'
+        )->execute([
+            $supplierId,
+            $nvId,
+            gen_code('PN'),
+            $total,
+            $note ?: null
+        ]);
+
+        $id = (int)$pdo->lastInsertId();
+
+        $ins = $pdo->prepare(
+            'INSERT INTO ChiTietPhieuNhap
+            (MaPhieuNhap, MaSanPham, SoLuong, DonGiaNhap, DonGiaBan)
+            VALUES (?,?,?,?,?)'
+        );
+
+        foreach ($lines as $l) {
+            $ins->execute([
+                $id,
+                $l[0],
+                $l[1],
+                $l[2],
+                $l[3]
+            ]);
+        }
+
+        $pdo->commit();
+        return $id;
+
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
     }
+}
+
+
 
     /** Xác nhận nhập: cộng tồn kho, cập nhật giá nhập mới nhất */
-    public static function confirmImport(int $id): void
-    {
-        $pdo = db();
-        $pdo->beginTransaction();
-        try {
-            $s = $pdo->prepare('SELECT TrangThai FROM PhieuNhap WHERE MaPhieuNhap = ? FOR UPDATE');
-            $s->execute([$id]);
-            if ($s->fetchColumn() !== 'TAO_MOI') throw new RuntimeException('Phiếu không ở trạng thái chờ xác nhận.');
-            $up = $pdo->prepare('UPDATE SanPham SET SoLuongTon = SoLuongTon + ?, GiaNhap = ? WHERE MaSanPham = ?');
-            foreach (self::importItems($id) as $i) $up->execute([$i['SoLuong'], $i['DonGiaNhap'], $i['MaSanPham']]);
-            $pdo->prepare("UPDATE PhieuNhap SET TrangThai='DA_XAC_NHAN' WHERE MaPhieuNhap = ?")->execute([$id]);
-            $pdo->commit();
-        } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
+    
+public static function confirmImport(int $id): void
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+
+    try {
+        $s = $pdo->prepare(
+            'SELECT TrangThai FROM PhieuNhap
+             WHERE MaPhieuNhap = ? FOR UPDATE'
+        );
+
+        $s->execute([$id]);
+
+        if ($s->fetchColumn() !== 'TAO_MOI') {
+            throw new RuntimeException(
+                'Phiếu không ở trạng thái chờ xác nhận.'
+            );
+        }
+
+        // Cập nhật giá nhập, giá bán và số lượng tồn kho
+        $up = $pdo->prepare(
+            'UPDATE SanPham
+             SET GiaNhap = ?,
+                 GiaBan = ?,
+                 SoLuongTon = SoLuongTon + ?
+             WHERE MaSanPham = ?'
+        );
+
+        foreach (self::importItems($id) as $i) {
+            $up->execute([
+                $i['DonGiaNhap'],
+                $i['DonGiaBan'],
+                $i['SoLuong'],
+                $i['MaSanPham']
+            ]);
+        }
+
+        // Cập nhật trạng thái phiếu nhập
+        $pdo->prepare(
+            "UPDATE PhieuNhap
+             SET TrangThai = 'DA_XAC_NHAN'
+             WHERE MaPhieuNhap = ?"
+        )->execute([$id]);
+
+        $pdo->commit();
+
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
     }
+}
+
 
     public static function cancelImport(int $id): void
     {

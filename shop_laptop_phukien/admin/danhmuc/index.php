@@ -1,19 +1,36 @@
+
 <?php
 require_once __DIR__ . '/../../config/app.php';
+
 require_staff();
 
-// Chỉ ADMIN được thêm, sửa, xóa danh mục
+// Lấy thông tin tài khoản hiện tại
+$user = current_user();
+
+// Chỉ QUAN_TRI được thêm, sửa, xóa
 if (is_post()) {
-    require_admin();
+    if (($user['role'] ?? '') !== 'QUAN_TRI') {
+        http_response_code(403);
+        exit('Bạn không có quyền thực hiện chức năng này.');
+    }
 }
 
 DanhMucController::handle();
 
-$isAdmin = current_user()['role'] === 'ADMIN';
+// Kiểm tra quyền quản trị
+$isAdmin = ($user['role'] ?? '') === 'QUAN_TRI';
+
 $list = DanhMuc::all();
-$adminTitle = 'Quản lý danh mục'; $active = 'danhmuc';
+
+$adminTitle = 'Quản lý danh mục';
+$active = 'danhmuc';
+
 include ROOT_PATH . '/includes/admin_header.php';
 ?>
+
+
+
+
 <div class="d-flex justify-content-between mb-3"><span class="text-muted"><?= count($list) ?> danh mục</span>
   <?php if ($isAdmin): ?>
 <button class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#dm" data-id="0">
@@ -100,13 +117,20 @@ include ROOT_PATH . '/includes/admin_header.php';
 
 <?php
 $extraScripts = "<script>
-document.getElementById('dm').addEventListener('show.bs.modal',function(e){
-    var b=e.relatedTarget,d=b.dataset;
-    document.getElementById('dm-id').value=d.id||0;
-    document.getElementById('dm-ten').value=d.ten||'';
-    document.getElementById('dm-mota').value=d.mota||'';
-    document.getElementById('dm-tt').value=d.tt||'HIEN';
-    document.getElementById('dm-title').textContent=d.id>0?'Sửa danh mục':'Thêm danh mục';
+document.getElementById('dm').addEventListener('show.bs.modal', function(e) {
+    var b = e.relatedTarget;
+
+    if (!b) return;
+
+    var d = b.dataset;
+
+    document.getElementById('dm-id').value = d.id || 0;
+    document.getElementById('dm-ten').value = d.ten || '';
+    document.getElementById('dm-mota').value = d.mota || '';
+    document.getElementById('dm-tt').value = d.tt || 'HIEN';
+
+    document.getElementById('dm-title').textContent =
+        Number(d.id) > 0 ? 'Sửa danh mục' : 'Thêm danh mục';
 });
 </script>";
 ?>
