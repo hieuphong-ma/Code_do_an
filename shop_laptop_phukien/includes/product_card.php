@@ -1,4 +1,3 @@
-
 <?php
 /** Thẻ sản phẩm dùng chung: product_card($row) */
 function product_card(array $p): void
@@ -6,69 +5,173 @@ function product_card(array $p): void
     $stock = (int)($p['SoLuongTon'] ?? 0);
     $out = $stock < 1;
     $u = current_user();
+    $link = url('pages/chitietsanpham.php?id=' . $p['MaSanPham']);
     ?>
-    <div class="col-6 col-md-4 col-xl-3">
-      <article class="product-card h-100">
-        <a href="<?= url('pages/chitietsanpham.php?id=' . $p['MaSanPham']) ?>" class="pc-img">
-          <img src="<?= e(product_image($p['HinhAnh'])) ?>"
-               alt="<?= e($p['TenSanPham']) ?>" loading="lazy">
+    <article class="product-card h-100 d-flex flex-column">
+      
+      <!-- Ảnh sản phẩm -->
+      <a href="<?= $link ?>" class="pc-img-wrap position-relative d-block overflow-hidden rounded-top">
+        <img src="<?= e(product_image($p['HinhAnh'])) ?>" 
+             alt="<?= e($p['TenSanPham']) ?>" 
+             loading="lazy"
+             class="w-100 h-100 object-fit-cover">
+             
+        <?php if ($out): ?>
+          <span class="pc-badge-out position-absolute top-0 start-0 m-2">
+            <i class="bi bi-x-circle-fill me-1"></i> Hết hàng
+          </span>
+        <?php endif; ?>
+      </a>
 
-          <?php if ($out): ?>
-            <span class="pc-flag">Hết hàng</span>
-          <?php endif; ?>
-        </a>
+      <!-- Nội dung thẻ -->
+      <div class="pc-body p-3 d-flex flex-column flex-grow-1">
+        
+        <!-- Danh mục -->
+        <div class="pc-cat mb-1 text-truncate"><?= e($p['TenDanhMuc'] ?? 'Sản phẩm') ?></div>
 
-        <div class="pc-body">
-          <div class="pc-cat"><?= e($p['TenDanhMuc'] ?? '') ?></div>
+        <!-- Tên sản phẩm -->
+        <h3 class="pc-title mb-2">
+          <a href="<?= $link ?>" class="text-decoration-none"><?= e($p['TenSanPham']) ?></a>
+        </h3>
 
-          <h3 class="pc-title">
-            <a href="<?= url('pages/chitietsanpham.php?id=' . $p['MaSanPham']) ?>">
-              <?= e($p['TenSanPham']) ?>
-            </a>
-          </h3>
-
-          <?php if (!empty($p['SoDanhGia'])): ?>
-            <div class="stars small">
-              <?= str_repeat('★', (int)round($p['Sao'])) . str_repeat('☆', 5 - (int)round($p['Sao'])) ?>
-              <span class="text-muted">(<?= $p['SoDanhGia'] ?>)</span>
-            </div>
-          <?php endif; ?>
-
-          <div class="pc-price"><?= money($p['GiaBan']) ?></div>
-
-          <!-- HIỂN THỊ SỐ LƯỢNG TỒN KHO -->
-          <div class="small mt-1 mb-2">
-            <?php if ($out): ?>
-              <span class="text-secondary">
-                <i class="bi bi-x-circle"></i> Tạm hết hàng
-              </span>
-            <?php elseif ($stock <= 5): ?>
-              <span class="text-danger fw-semibold">
-                <i class="bi bi-exclamation-circle"></i>
-                Chỉ còn <?= number_format($stock) ?> sản phẩm
-              </span>
-            <?php else: ?>
-              <span class="text-success">
-                <i class="bi bi-check-circle"></i>
-                Còn <?= number_format($stock) ?> sản phẩm
-              </span>
-            <?php endif; ?>
+        <!-- Đánh giá -->
+        <?php if (!empty($p['SoDanhGia'])): ?>
+          <div class="pc-stars mb-2">
+            <i class="bi bi-star-fill text-warning"></i>
+            <span class="fw-bold text-dark"><?= number_format($p['Sao'], 1) ?></span>
+            <span class="text-muted small">(<?= $p['SoDanhGia'] ?>)</span>
           </div>
+        <?php endif; ?>
 
-          <?php if (!$u || $u['role'] === 'KHACH_HANG'): ?>
-          <form method="post" action="<?= url('pages/giohang.php') ?>" class="mt-2">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="add">
-            <input type="hidden" name="id" value="<?= $p['MaSanPham'] ?>">
-            <input type="hidden" name="back" value="<?= e($_SERVER['REQUEST_URI']) ?>">
-
-            <button class="btn btn-brand btn-sm w-100" <?= $out ? 'disabled' : '' ?>>
-              <i class="bi bi-bag-plus"></i> Thêm vào giỏ
-            </button>
-          </form>
+        <!-- Tình trạng kho -->
+        <div class="pc-stock mb-2">
+          <?php if ($out): ?>
+            <span class="badge bg-secondary bg-opacity-10 text-secondary">
+              <i class="bi bi-slash-circle me-1"></i> Tạm hết hàng
+            </span>
+          <?php elseif ($stock <= 5): ?>
+            <span class="badge bg-danger bg-opacity-10 text-danger">
+              <i class="bi bi-exclamation-circle me-1"></i> Chỉ còn <?= number_format($stock) ?>
+            </span>
+          <?php else: ?>
+            <span class="badge bg-success bg-opacity-10 text-success">
+              <i class="bi bi-check-circle me-1"></i> Sẵn hàng
+            </span>
           <?php endif; ?>
         </div>
-      </article>
-    </div>
+
+        <!-- Giá & Nút mua (đẩy xuống đáy) -->
+        <div class="mt-auto pt-2">
+          <div class="pc-price mb-2"><?= money($p['GiaBan']) ?></div>
+
+          <?php if (!$u || $u['role'] === 'KHACH_HANG'): ?>
+            <form method="post" action="<?= url('pages/giohang.php') ?>">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="add">
+              <input type="hidden" name="id" value="<?= $p['MaSanPham'] ?>">
+              <input type="hidden" name="back" value="<?= e($_SERVER['REQUEST_URI']) ?>">
+              <button class="btn pc-btn-cart w-100" <?= $out ? 'disabled' : '' ?>>
+                <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ
+              </button>
+            </form>
+          <?php endif; ?>
+        </div>
+        
+      </div>
+    </article>
+
+    <!-- CSS Nội bộ được ép kiểu !important để đè CSS cũ -->
+    <style>
+      .product-card {
+        background: #FFFFFF !important;
+        border: 1px solid #E5E9F0 !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+        transition: all 0.25s ease !important;
+        width: 100% !important; /* Ép thẻ phải rộng bằng cột */
+      }
+      .product-card:hover {
+        transform: translateY(-4px) !important;
+        box-shadow: 0 12px 24px -8px rgba(10, 102, 194, 0.15) !important;
+        border-color: #BFD7F5 !important;
+      }
+      
+      /* Khung ảnh vuông vức */
+      .pc-img-wrap {
+        aspect-ratio: 1 / 1 !important;
+        background: #F7FAFF !important;
+        width: 100% !important;
+        display: block !important;
+      }
+      .pc-img-wrap img {
+        transition: transform 0.4s ease !important;
+        object-fit: cover !important;
+      }
+      .product-card:hover .pc-img-wrap img {
+        transform: scale(1.05) !important;
+      }
+      
+      /* Badge hết hàng */
+      .pc-badge-out {
+        background: rgba(220, 38, 38, 0.9) !important;
+        color: #FFF !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        padding: 4px 8px !important;
+        border-radius: 6px !important;
+        z-index: 2;
+      }
+
+      /* Text */
+      .pc-cat {
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        color: #64748B !important;
+        text-transform: uppercase !important;
+      }
+      .pc-title {
+        font-size: 0.95rem !important;
+        font-weight: 600 !important;
+        line-height: 1.4 !important;
+        color: #0B0F14 !important;
+        /* Giới hạn 2 dòng chống vỡ layout */
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2 !important;
+        -webkit-box-orient: vertical !important;
+        overflow: hidden !important;
+        height: 2.8em !important;
+      }
+      .pc-title a { color: inherit !important; transition: color 0.2s !important; }
+      .pc-title a:hover { color: #0A66C2 !important; }
+
+      /* Giá */
+      .pc-price {
+        font-family: "Space Grotesk", sans-serif !important;
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        color: #0A66C2 !important;
+      }
+
+      /* Nút mua */
+      .pc-btn-cart {
+        background: #0A66C2 !important;
+        color: #FFFFFF !important;
+        border: 1px solid #0A66C2 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 0.85rem !important;
+        padding: 0.5rem 1rem !important;
+        transition: all 0.2s !important;
+      }
+      .pc-btn-cart:hover {
+        background: #084F97 !important;
+        border-color: #084F97 !important;
+      }
+      .pc-btn-cart:disabled {
+        background: #E5E9F0 !important;
+        border-color: #E5E9F0 !important;
+        color: #94A3B8 !important;
+      }
+    </style>
     <?php
 }

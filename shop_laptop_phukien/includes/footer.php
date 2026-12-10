@@ -1,6 +1,5 @@
 </main>
-<footer class="site-footer mt-5">
-  <div class="container py-5">
+<footer class="site-footer mt">
     <div class="row g-4">
       <div class="col-lg-4">
         <div class="brand mb-2"><i class="bi bi-cpu-fill"></i> <?= APP_NAME ?></div>
@@ -32,7 +31,7 @@
     </div>
     <hr>
     <small>© <?= date('Y') ?> <?= APP_NAME ?>. Đồ án website bán laptop & phụ kiện.</small>
-  </div>
+
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= url('assets/js/main.js') ?>"></script>

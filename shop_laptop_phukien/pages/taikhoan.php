@@ -34,109 +34,552 @@ $kh = KhachHang::find($khId);
 $pageTitle = 'Tài khoản của tôi';
 include ROOT_PATH . '/includes/header.php';
 ?>
-<div class="container">
-  <div class="row g-4">
-    <aside class="col-lg-3"><div class="list-group">
-      <a class="list-group-item list-group-item-action <?= $tab === 'thongtin' ? 'active' : '' ?>" href="?tab=thongtin"><i class="bi bi-person"></i> Thông tin cá nhân</a>
-      <a class="list-group-item list-group-item-action <?= $tab === 'donhang' ? 'active' : '' ?>" href="?tab=donhang"><i class="bi bi-box-seam"></i> Đơn hàng của tôi</a>
-      <a class="list-group-item list-group-item-action <?= $tab === 'matkhau' ? 'active' : '' ?>" href="?tab=matkhau"><i class="bi bi-key"></i> Đổi mật khẩu</a>
-    </div></aside>
-    <section class="col-lg-9">
-    <?php if ($msg): ?><div class="alert alert-<?= $msg[0] ?>"><?= e($msg[1]) ?></div><?php endif; ?>
 
-    <?php if ($tab === 'thongtin'): ?>
-      <div class="box"><h1 class="h5 mb-3">Thông tin cá nhân</h1>
-      <form method="post" class="row g-3"><?= csrf_field() ?><input type="hidden" name="action" value="profile">
-        <div class="col-md-6"><label class="form-label">Tên đăng nhập</label><input class="form-control" value="<?= e($kh['TenDangNhap']) ?>" disabled></div>
-        <div class="col-md-6"><label class="form-label">Họ tên</label><input class="form-control" name="hoten" value="<?= e($kh['HoTen']) ?>" required></div>
-        <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" value="<?= e($kh['Email']) ?>" required></div>
-        <div class="col-md-6"><label class="form-label">Số điện thoại</label><input class="form-control" name="sdt" maxlength="11" value="<?= e($kh['SoDienThoai']) ?>" required></div>
-        <div class="col-md-6"><label class="form-label">Ngày sinh</label><input class="form-control" type="date" name="ngaysinh" value="<?= e($kh['NgaySinh']) ?>"></div>
-        <div class="col-md-6"><label class="form-label">Giới tính</label><select class="form-select" name="gioitinh"><option value="">—</option>
-          <?php foreach (['NAM' => 'Nam', 'NU' => 'Nữ', 'KHAC' => 'Khác'] as $k => $l): ?><option value="<?= $k ?>" <?= $kh['GioiTinh'] === $k ? 'selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
-        <div class="col-12"><label class="form-label">Địa chỉ</label><input class="form-control" name="diachi" value="<?= e($kh['DiaChi']) ?>"></div>
-        <div class="col-12"><button class="btn btn-brand">Lưu thay đổi</button></div>
-      </form></div>
+<!-- Nhúng Bootstrap 5 & Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
-    <?php elseif ($tab === 'matkhau'): ?>
-      <div class="box" style="max-width:480px"><h1 class="h5 mb-3">Đổi mật khẩu</h1>
-      <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="password">
-        <div class="mb-3"><label class="form-label">Mật khẩu hiện tại</label><input class="form-control" type="password" name="old" required></div>
-        <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input class="form-control" type="password" name="password" minlength="8" required></div>
-        <div class="mb-3"><label class="form-label">Nhập lại mật khẩu mới</label><input class="form-control" type="password" name="password2" required></div>
-        <button class="btn btn-brand">Đổi mật khẩu</button></form></div>
+<style>
+  /* Đồng bộ bảng màu */
+  :root {
+    --tz-black: #0B0F14;
+    --tz-ink: #111827;
+    --tz-slate: #475569;
+    --tz-mute: #94A3B8;
+    --tz-line: #E5E9F0;
+    --tz-white: #FFFFFF;
+    --tz-paper: #F7FAFF;
+    --tz-sea: #0A66C2;
+    --tz-sea-dark: #084F97;
+    --tz-sea-soft: #E6F0FF;
+    --tz-sea-line: #BFD7F5;
+    --tz-danger: #DC2626;
+    --tz-danger-soft: #FEE2E2;
+    --tz-success: #059669;
+    --tz-success-soft: #D1FAE5;
+    --tz-warning: #B45309;
+    --tz-warning-soft: #FEF3C7;
+  }
 
-    <?php else:
-      $oid = (int)get('id'); $o = $oid ? DonHang::find($oid) : null;
-      if ($o && (int)$o['MaKhachHang'] !== $khId) $o = null;
-      if ($o): $its = DonHang::items($oid); $pay = DonHang::payment($oid); $hist = DonHang::history($oid); ?>
-        <?php if (get('moi')): ?>
-          <div class="alert alert-success"><b>Đặt hàng thành công!</b> Mã đơn <b><?= e($o['MaDonHangCode']) ?></b>. Chúng tôi sẽ sớm liên hệ xác nhận.
-          <?php if ($pay['PhuongThuc'] === 'CHUYEN_KHOAN'): ?><br>Vui lòng chuyển khoản <b><?= money($o['TongThanhToan']) ?></b> tới <?= e(BANK_INFO) ?>, nội dung: <b><?= e($o['MaDonHangCode']) ?></b>.<?php endif; ?></div>
-        <?php endif; ?>
-        <div class="box mb-3">
-          <div class="d-flex justify-content-between flex-wrap gap-2">
-            <div><h1 class="h5 mb-1">Đơn <?= e($o['MaDonHangCode']) ?></h1><small class="text-muted">Đặt lúc <?= date('H:i d/m/Y', strtotime($o['NgayDat'])) ?></small></div>
-            <div><?= badge($o['TrangThai']) ?> <?= badge($pay['TrangThai'], PAY_STATUS) ?></div>
+  .tz-wrapper {
+    background-color: var(--tz-paper);
+    font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+    color: var(--tz-ink);
+    min-height: 100vh;
+    padding: 2rem 0 3rem;
+  }
+
+  /* Sidebar Menu */
+  .tz-sidebar {
+    background: #fff;
+    border: 1px solid var(--tz-line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    position: sticky;
+    top: 90px;
+  }
+  .tz-user-info {
+    padding: 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--tz-line);
+    background: linear-gradient(180deg, #fff, var(--tz-paper));
+  }
+  .tz-avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--tz-sea), var(--tz-sea-dark));
+    color: white;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 8px 16px -6px rgba(10, 102, 194, 0.4);
+  }
+  .tz-user-info h6 { font-weight: 700; color: var(--tz-black); margin-bottom: 0.25rem; }
+  .tz-user-info small { color: var(--tz-mute); font-size: 0.8rem; }
+
+  .tz-sidebar .nav {
+    padding: 0.5rem;
+    gap: 4px;
+  }
+  .tz-sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--tz-slate);
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .tz-sidebar .nav-link i { font-size: 1.15rem; }
+  .tz-sidebar .nav-link:hover {
+    background: var(--tz-sea-soft);
+    color: var(--tz-sea);
+  }
+  .tz-sidebar .nav-link.active {
+    background: var(--tz-sea);
+    color: white;
+    box-shadow: 0 6px 12px -4px rgba(10, 102, 194, 0.4);
+  }
+
+  /* Content Card */
+  .tz-card { 
+    border: 1px solid var(--tz-line); 
+    border-radius: 14px; 
+    background: #fff; 
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02); 
+    overflow: hidden; 
+    margin-bottom: 1.5rem;
+  }
+  .tz-card-header { 
+    background: linear-gradient(180deg, #fff, var(--tz-paper)); 
+    border-bottom: 1px solid var(--tz-line); 
+    padding: 1rem 1.5rem; 
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tz-card-header h1, .tz-card-header h2 { 
+    font-size: 1.15rem; 
+    font-weight: 700; 
+    margin: 0; 
+    color: var(--tz-black); 
+    display: flex; 
+    align-items: center; 
+    gap: 0.5rem; 
+  }
+  .tz-card-body { padding: 1.5rem; }
+
+  /* Form Controls */
+  .form-label { font-weight: 600; font-size: 0.9rem; color: var(--tz-ink); margin-bottom: 0.5rem; }
+  .form-control, .form-select {
+    border: 1px solid var(--tz-line);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: var(--tz-sea);
+    box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.1);
+  }
+  .form-control:disabled {
+    background-color: var(--tz-paper);
+    color: var(--tz-mute);
+  }
+
+  /* Buttons */
+  .tz-btn-primary {
+    background-color: var(--tz-sea);
+    color: white;
+    border: 1px solid var(--tz-sea);
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.6rem 1.5rem;
+    transition: all 0.2s;
+  }
+  .tz-btn-primary:hover { background-color: var(--tz-sea-dark); border-color: var(--tz-sea-dark); color: white; }
+
+  .tz-btn-outline {
+    background: transparent;
+    color: var(--tz-sea);
+    border: 1px solid var(--tz-sea-line);
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.4rem 1rem;
+    transition: all 0.2s;
+  }
+  .tz-btn-outline:hover { background: var(--tz-sea); color: white; border-color: var(--tz-sea); }
+
+  /* Table in Orders */
+  .tz-table { margin: 0; }
+  .tz-table thead th {
+    background: var(--tz-paper);
+    border-bottom: 1px solid var(--tz-line);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--tz-slate);
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+  }
+  .tz-table tbody td {
+    vertical-align: middle;
+    padding: 1rem;
+    border-bottom: 1px solid var(--tz-line);
+    font-size: 0.9rem;
+  }
+  .tz-table tbody tr:hover { background: #FCFDFF; }
+  
+  /* Order Detail Styles */
+  .tz-order-detail { border: 1px solid var(--tz-line); border-radius: 12px; background: #fff; margin-bottom: 1.5rem; }
+  .tz-order-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--tz-line); }
+  .tz-order-item:last-child { border-bottom: 0; }
+  .tz-order-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid var(--tz-line); }
+
+  /* Timeline */
+  .tz-timeline { list-style: none; padding: 0; margin: 0; position: relative; }
+  .tz-timeline li { position: relative; padding-left: 2rem; padding-bottom: 1.25rem; border-left: 2px solid var(--tz-sea-soft); margin-left: 0.5rem; }
+  .tz-timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .tz-timeline li::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--tz-sea);
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px var(--tz-sea-soft);
+  }
+
+  /* Alerts */
+  .tz-alert { border: 1px solid transparent; border-radius: 10px; padding: 1rem; display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 1.5rem; font-size: 0.95rem; }
+  .tz-alert-success { background: var(--tz-success-soft); color: #065F46; border-color: #A7F3D0; }
+  .tz-alert-danger  { background: var(--tz-danger-soft);  color: #7F1D1D; border-color: #FECACA; }
+  .tz-alert-info    { background: var(--tz-sea-soft);     color: var(--tz-sea-dark); border-color: var(--tz-sea-line); }
+
+  /* Badges */
+  .tz-badge { font-size: 0.75rem; font-weight: 600; padding: 0.3rem 0.6rem; border-radius: 6px; display: inline-flex; align-items: center; gap: 0.25rem; }
+</style>
+
+<div class="tz-wrapper">
+  <div class="container">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+      <h1 class="fw-bold mb-1" style="font-family: 'Space Grotesk', sans-serif; font-size: 2rem;">Tài khoản của tôi</h1>
+      <p class="text-muted mb-0">Quản lý thông tin cá nhân, theo dõi đơn hàng và bảo mật tài khoản.</p>
+    </div>
+
+    <?php if ($msg): ?>
+      <div class="tz-alert tz-alert-<?= $msg[0] ?>">
+        <i class="bi bi-<?= $msg[0] === 'danger' ? 'exclamation-triangle-fill' : 'info-circle-fill' ?> fs-5"></i>
+        <div><?= e($msg[1]) ?></div>
+      </div>
+    <?php endif; ?>
+
+    <div class="row g-4">
+      
+      <!-- SIDEBAR TRÁI -->
+      <aside class="col-lg-3">
+        <div class="tz-sidebar">
+          <div class="tz-user-info">
+            <div class="tz-avatar">
+              <?= mb_substr($kh['HoTen'], 0, 1, 'UTF-8') ?>
+            </div>
+            <h6><?= e($kh['HoTen']) ?></h6>
+            <small><i class="bi bi-envelope me-1"></i><?= e($kh['Email']) ?></small>
           </div>
-          <hr>
-          <div class="row"><div class="col-md-6"><b>Giao tới</b><br><?= e($o['HoTenNguoiNhan']) ?> · <?= e($o['SoDienThoaiNhan']) ?><br><?= e($o['DiaChiGiaoHang']) ?>
-            <?php if ($o['GhiChu']): ?><br><small class="text-muted">Ghi chú: <?= e($o['GhiChu']) ?></small><?php endif; ?></div>
-            <div class="col-md-6"><b>Thanh toán</b><br><?= e(PAY_METHOD[$pay['PhuongThuc']]) ?></div></div>
+          <ul class="nav flex-column">
+            <li class="nav-item">
+              <a class="nav-link <?= $tab === 'thongtin' ? 'active' : '' ?>" href="?tab=thongtin">
+                <i class="bi bi-person"></i> Thông tin cá nhân
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <?= $tab === 'donhang' ? 'active' : '' ?>" href="?tab=donhang">
+                <i class="bi bi-box-seam"></i> Đơn hàng của tôi
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <?= $tab === 'matkhau' ? 'active' : '' ?>" href="?tab=matkhau">
+                <i class="bi bi-shield-lock"></i> Đổi mật khẩu
+              </a>
+            </li>
+          </ul>
         </div>
-        <div class="box mb-3 p-0">
-          <?php foreach ($its as $i): ?>
-            <div class="d-flex gap-3 align-items-center p-3 border-bottom"><img class="thumb" src="<?= e(product_image($i['HinhAnh'])) ?>" alt="">
-              <div class="flex-grow-1"><a class="text-dark fw-semibold" href="<?= url('pages/chitietsanpham.php?id=' . $i['MaSanPham']) ?>"><?= e($i['TenSanPhamLucDat']) ?></a><div class="small text-muted"><?= money($i['DonGia']) ?> × <?= $i['SoLuong'] ?></div></div>
-              <b><?= money($i['ThanhTien']) ?></b></div>
-          <?php endforeach; ?>
-          <div class="p-3 text-end"><div>Tạm tính: <?= money($o['TongTienHang']) ?></div><div>Vận chuyển: <?= money($o['PhiVanChuyen']) ?></div>
-            <div class="fs-5 fw-bold text-danger">Tổng: <?= money($o['TongThanhToan']) ?></div></div>
-        </div>
-        <div class="box mb-3"><h2 class="h6">Tiến trình đơn hàng</h2><ul class="timeline mb-0">
-          <?php foreach ($hist as $h): ?><li><?= badge($h['TrangThaiMoi']) ?> <small class="text-muted"><?= date('H:i d/m/Y', strtotime($h['ThoiGian'])) ?></small><?php if ($h['GhiChu']): ?><div class="small"><?= e($h['GhiChu']) ?></div><?php endif; ?></li><?php endforeach; ?></ul></div>
-        
-<div class="d-flex gap-2 flex-wrap">
-    <a class="btn btn-outline-secondary" href="?tab=donhang">
-        Tất cả đơn hàng
-    </a>
+      </aside>
 
-    <?php if ($o['TrangThai'] === 'DANG_GIAO'): ?>
-        <form method="post"
-              data-confirm="Bạn xác nhận đã nhận đầy đủ sản phẩm?">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="confirm_received">
-            <input type="hidden" name="id" value="<?= $oid ?>">
+      <!-- NỘI DUNG CHÍNH -->
+      <section class="col-lg-9">
 
-            <button class="btn btn-success">
-                <i class="bi bi-check-circle"></i>
-                Xác nhận đã nhận hàng
-            </button>
-        </form>
-    <?php endif; ?>
+        <?php if ($tab === 'thongtin'): ?>
+          <!-- TAB THÔNG TIN -->
+          <div class="tz-card">
+            <div class="tz-card-header">
+              <h1><i class="bi bi-person-fill text-tz-sea"></i> Thông tin cá nhân</h1>
+            </div>
+            <div class="tz-card-body">
+              <form method="post" class="row g-3">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="profile">
+                
+                <div class="col-md-6">
+                  <label class="form-label">Tên đăng nhập</label>
+                  <input class="form-control" value="<?= e($kh['TenDangNhap']) ?>" disabled>
+                  <div class="form-text">Tên đăng nhập không thể thay đổi.</div>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Họ tên</label>
+                  <input class="form-control" name="hoten" value="<?= e($kh['HoTen']) ?>" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  <input class="form-control" type="email" name="email" value="<?= e($kh['Email']) ?>" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Số điện thoại</label>
+                  <input class="form-control" name="sdt" maxlength="11" value="<?= e($kh['SoDienThoai']) ?>" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Ngày sinh</label>
+                  <input class="form-control" type="date" name="ngaysinh" value="<?= e($kh['NgaySinh']) ?>">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Giới tính</label>
+                  <select class="form-select" name="gioitinh">
+                    <option value="">— Chọn —</option>
+                    <?php foreach (['NAM' => 'Nam', 'NU' => 'Nữ', 'KHAC' => 'Khác'] as $k => $l): ?>
+                      <option value="<?= $k ?>" <?= $kh['GioiTinh'] === $k ? 'selected' : '' ?>><?= $l ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Địa chỉ</label>
+                  <input class="form-control" name="diachi" value="<?= e($kh['DiaChi']) ?>" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành">
+                </div>
+                <div class="col-12 pt-2 border-top mt-3">
+                  <button type="submit" class="tz-btn-primary">
+                    <i class="bi bi-check-circle me-1"></i> Lưu thay đổi
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
 
-    <?php if ($o['TrangThai'] === 'CHO_XAC_NHAN'): ?>
-        <form method="post"
-              data-confirm="Bạn chắc chắn muốn hủy đơn hàng này?">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="cancel">
-            <input type="hidden" name="id" value="<?= $oid ?>">
-            <button class="btn btn-outline-danger">Hủy đơn hàng</button>
-        </form>
-    <?php endif; ?>
-</div>
+        <?php elseif ($tab === 'matkhau'): ?>
+          <!-- TAB ĐỔI MẬT KHẨU -->
+          <div class="tz-card" style="max-width: 520px;">
+            <div class="tz-card-header">
+              <h1><i class="bi bi-shield-lock-fill text-tz-sea"></i> Đổi mật khẩu</h1>
+            </div>
+            <div class="tz-card-body">
+              <form method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="password">
+                
+                <div class="mb-3">
+                  <label class="form-label">Mật khẩu hiện tại</label>
+                  <input class="form-control" type="password" name="old" required placeholder="Nhập mật khẩu đang sử dụng">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Mật khẩu mới</label>
+                  <input class="form-control" type="password" name="password" minlength="8" required placeholder="Tối thiểu 8 ký tự">
+                </div>
+                <div class="mb-4">
+                  <label class="form-label">Nhập lại mật khẩu mới</label>
+                  <input class="form-control" type="password" name="password2" required placeholder="Xác nhận mật khẩu mới">
+                </div>
+                <button type="submit" class="tz-btn-primary w-100">
+                  <i class="bi bi-key me-1"></i> Cập nhật mật khẩu
+                </button>
+              </form>
+            </div>
+          </div>
 
-      <?php else: $orders = DonHang::byCustomer($khId); ?>
-        <div class="box"><h1 class="h5 mb-3">Đơn hàng của tôi</h1>
-        <?php if (!$orders): ?><p class="text-muted mb-0">Bạn chưa có đơn hàng nào. <a href="<?= url('pages/sanpham.php') ?>">Mua sắm ngay</a></p>
-        <?php else: ?><div class="table-responsive"><table class="table align-middle mb-0">
-          <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>SL</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-          <?php foreach ($orders as $d): ?><tr><td><b><?= e($d['MaDonHangCode']) ?></b></td><td><?= date('d/m/Y', strtotime($d['NgayDat'])) ?></td><td><?= $d['SoSP'] ?></td>
-            <td><?= money($d['TongThanhToan']) ?></td><td><?= badge($d['TrangThai']) ?></td><td><a class="btn btn-sm btn-outline-brand" href="?tab=donhang&id=<?= $d['MaDonHang'] ?>">Chi tiết</a></td></tr><?php endforeach; ?>
-        </tbody></table></div><?php endif; ?></div>
-      <?php endif; ?>
-    <?php endif; ?>
-    </section>
+        <?php else: 
+          $oid = (int)get('id'); $o = $oid ? DonHang::find($oid) : null;
+          if ($o && (int)$o['MaKhachHang'] !== $khId) $o = null;
+          
+          if ($o): 
+            $its = DonHang::items($oid); $pay = DonHang::payment($oid); $hist = DonHang::history($oid); 
+        ?>
+          <!-- CHI TIẾT ĐƠN HÀNG -->
+          <?php if (get('moi')): ?>
+            <div class="tz-alert tz-alert-success">
+              <i class="bi bi-check-circle-fill fs-4"></i>
+              <div>
+                <strong>Đặt hàng thành công!</strong> Mã đơn <strong class="text-tz-sea"><?= e($o['MaDonHangCode']) ?></strong>. Chúng tôi sẽ sớm liên hệ xác nhận.
+                <?php if ($pay['PhuongThuc'] === 'CHUYEN_KHOAN'): ?>
+                  <div class="mt-2 pt-2 border-top">Vui lòng chuyển khoản <strong><?= money($o['TongThanhToan']) ?></strong> tới <strong><?= e(BANK_INFO) ?></strong>, nội dung: <strong><?= e($o['MaDonHangCode']) ?></strong>.</div>
+                <?php endif; ?>
+              </div>
+            </div>
+          <?php endif; ?>
+
+          <div class="tz-card">
+            <div class="tz-card-header">
+              <div>
+                <h1 class="mb-1">Đơn <?= e($o['MaDonHangCode']) ?></h1>
+                <small class="text-muted"><i class="bi bi-clock me-1"></i>Đặt lúc <?= date('H:i d/m/Y', strtotime($o['NgayDat'])) ?></small>
+              </div>
+              <div class="d-flex flex-column align-items-end gap-2">
+                <?= badge($o['TrangThai']) ?>
+                <?= badge($pay['TrangThai'], PAY_STATUS) ?>
+              </div>
+            </div>
+            <div class="tz-card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 bg-tz-paper border">
+                    <div class="text-muted mb-1" style="font-size: 0.85rem;"><i class="bi bi-geo-alt-fill me-1"></i>Giao tới</div>
+                    <div class="fw-semibold"><?= e($o['HoTenNguoiNhan']) ?> · <?= e($o['SoDienThoaiNhan']) ?></div>
+                    <div class="small text-muted mt-1"><?= e($o['DiaChiGiaoHang']) ?></div>
+                    <?php if ($o['GhiChu']): ?>
+                      <div class="small text-muted mt-2 pt-2 border-top"><i class="bi bi-chat-left-text me-1"></i>Ghi chú: <?= e($o['GhiChu']) ?></div>
+                    <?php endif; ?>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="p-3 rounded-3 bg-tz-paper border">
+                    <div class="text-muted mb-1" style="font-size: 0.85rem;"><i class="bi bi-wallet2 me-1"></i>Thanh toán</div>
+                    <div class="fw-semibold"><?= e(PAY_METHOD[$pay['PhuongThuc']]) ?></div>
+                    <div class="small text-muted mt-1">Trạng thái: <?= badge($pay['TrangThai'], PAY_STATUS) ?></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Danh sách sản phẩm trong đơn -->
+          <div class="tz-card">
+            <div class="tz-card-header">
+              <h2><i class="bi bi-bag-check text-tz-sea"></i> Sản phẩm (<?= count($its) ?>)</h2>
+            </div>
+            <?php foreach ($its as $i): ?>
+              <div class="tz-order-item">
+                <img src="<?= e(product_image($i['HinhAnh'])) ?>" alt="">
+                <div class="flex-grow-1">
+                  <a class="text-decoration-none fw-semibold text-tz-black" href="<?= url('pages/chitietsanpham.php?id=' . $i['MaSanPham']) ?>"><?= e($i['TenSanPhamLucDat']) ?></a>
+                  <div class="small text-muted mt-1"><?= money($i['DonGia']) ?> × <?= $i['SoLuong'] ?></div>
+                </div>
+                <b class="text-tz-sea" style="font-family: monospace;"><?= money($i['ThanhTien']) ?></b>
+              </div>
+            <?php endforeach; ?>
+            <div class="p-3 bg-tz-paper border-top">
+              <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Tạm tính</span><span><?= money($o['TongTienHang']) ?></span></div>
+              <div class="d-flex justify-content-between small mb-2"><span class="text-muted">Vận chuyển</span><span><?= money($o['PhiVanChuyen']) ?></span></div>
+              <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="fw-bold">Tổng thanh toán</span>
+                <span class="fw-bold text-tz-sea" style="font-size: 1.25rem; font-family: 'Space Grotesk', sans-serif;"><?= money($o['TongThanhToan']) ?></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div class="tz-card">
+            <div class="tz-card-header">
+              <h2><i class="bi bi-clock-history text-tz-sea"></i> Tiến trình đơn hàng</h2>
+            </div>
+            <div class="tz-card-body">
+              <ul class="tz-timeline">
+                <?php foreach ($hist as $h): ?>
+                  <li>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <?= badge($h['TrangThaiMoi']) ?>
+                      <small class="text-muted"><?= date('H:i d/m/Y', strtotime($h['ThoiGian'])) ?></small>
+                    </div>
+                    <?php if ($h['GhiChu']): ?>
+                      <div class="small text-muted"><?= e($h['GhiChu']) ?></div>
+                    <?php endif; ?>
+                  </li>
+                <?php endforeach; ?>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex gap-2 flex-wrap">
+            <a class="btn tz-btn-outline" href="?tab=donhang"><i class="bi bi-arrow-left me-1"></i> Tất cả đơn hàng</a>
+            
+            <?php if ($o['TrangThai'] === 'DANG_GIAO'): ?>
+              <form method="post" data-confirm="Bạn xác nhận đã nhận đầy đủ sản phẩm?" class="m-0">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="confirm_received">
+                <input type="hidden" name="id" value="<?= $oid ?>">
+                <button class="btn btn-success" style="border-radius: 8px; font-weight: 600;">
+                  <i class="bi bi-check-circle me-1"></i> Xác nhận đã nhận hàng
+                </button>
+              </form>
+            <?php endif; ?>
+
+            <?php if ($o['TrangThai'] === 'CHO_XAC_NHAN'): ?>
+              <form method="post" data-confirm="Bạn chắc chắn muốn hủy đơn hàng này?" class="m-0">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="cancel">
+                <input type="hidden" name="id" value="<?= $oid ?>">
+                <button class="btn btn-outline-danger" style="border-radius: 8px; font-weight: 600;">
+                  <i class="bi bi-x-circle me-1"></i> Hủy đơn hàng
+                </button>
+              </form>
+            <?php endif; ?>
+          </div>
+
+        <?php else: 
+          $orders = DonHang::byCustomer($khId); 
+        ?>
+          <!-- DANH SÁCH ĐƠN HÀNG -->
+          <div class="tz-card">
+            <div class="tz-card-header">
+              <h2><i class="bi bi-box-seam text-tz-sea"></i> Đơn hàng của tôi</h2>
+              <span class="text-muted small"><?= count($orders) ?> đơn hàng</span>
+            </div>
+            
+            <?php if (!$orders): ?>
+              <div class="tz-card-body text-center py-5">
+                <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; border-radius: 50%; background: var(--tz-sea-soft); color: var(--tz-sea);">
+                  <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+                </div>
+                <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
+                <p class="text-muted">Hãy khám phá các sản phẩm mới nhất của chúng tôi.</p>
+                <a href="<?= url('pages/sanpham.php') ?>" class="tz-btn-primary mt-2"><i class="bi bi-bag me-1"></i> Mua sắm ngay</a>
+              </div>
+            <?php else: ?>
+              <div class="table-responsive">
+                <table class="table tz-table">
+                  <thead>
+                    <tr>
+                      <th>Mã đơn</th>
+                      <th>Ngày đặt</th>
+                      <th class="text-center">SL</th>
+                      <th class="text-end">Tổng tiền</th>
+                      <th>Trạng thái</th>
+                      <th class="text-end">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <?php foreach ($orders as $d): ?>
+                      <tr>
+                        <td><b class="text-tz-black"><?= e($d['MaDonHangCode']) ?></b></td>
+                        <td class="text-muted"><?= date('d/m/Y', strtotime($d['NgayDat'])) ?></td>
+                        <td class="text-center"><span class="badge bg-light text-dark border"><?= $d['SoSP'] ?> máy</span></td>
+                        <td class="text-end fw-bold"><?= money($d['TongThanhToan']) ?></td>
+                        <td><?= badge($d['TrangThai']) ?></td>
+                        <td class="text-end">
+                          <a class="btn btn-sm tz-btn-outline" href="?tab=donhang&id=<?= $d['MaDonHang'] ?>">
+                            Chi tiết <i class="bi bi-arrow-right ms-1"></i>
+                          </a>
+                        </td>
+                      </tr>
+                    <?php endforeach; ?>
+                  </tbody>
+                </table>
+              </div>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
+        <?php endif; ?>
+      </section>
+    </div>
   </div>
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Confirm action
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        if (!confirm(form.dataset.confirm)) e.preventDefault();
+      });
+    });
+  });
+</script>
+
 <?php include ROOT_PATH . '/includes/footer.php'; ?>
