@@ -26,7 +26,7 @@ include ROOT_PATH . '/includes/admin_header.php';
   <?php foreach ($res['rows'] as $p): ?><tr>
     <td><img class="thumb-sm" src="<?= e(product_image($p['HinhAnh'])) ?>" alt=""></td>
     <td><div class="fw-semibold"><?= e($p['TenSanPham']) ?></div><small class="text-muted"><?= e($p['MaSKU']) ?></small></td>
-    <td><?= e($p['TenDanhMuc']) ?></td><td><?= money($p['GiaNhap']) ?></td><td><?= money($p['GiaBan']) ?></td>
+    <td><?= e($p['TenDanhMuc']) ?></td><td><?= money($p['GiaNhap']) ?></td><td><?= money($p['GiaBan']) ?><?php if ($gg = GiamGia::info($p)): ?><br><span class="badge text-bg-danger">-<?= GiamGia::fmtPct($gg['phan_tram']) ?>% · còn <?= (int)$gg['ngay_con_lai'] ?> ngày</span><?php endif; ?></td>
     <td><span class="badge text-bg-<?= $p['SoLuongTon'] == 0 ? 'danger' : ($p['SoLuongTon'] <= 5 ? 'warning' : 'light text-dark border') ?>"><?= $p['SoLuongTon'] ?></span></td>
     <td>
     <?php if (is_admin()): ?>

@@ -6,6 +6,7 @@ function product_card(array $p): void
     $out = $stock < 1;
     $u = current_user();
     $link = url('pages/chitietsanpham.php?id=' . $p['MaSanPham']);
+    $gg = GiamGia::info($p);   // null nếu không có giảm giá đang chạy
     ?>
     <article class="product-card h-100 d-flex flex-column">
       
@@ -20,6 +21,10 @@ function product_card(array $p): void
           <span class="pc-badge-out position-absolute top-0 start-0 m-2">
             <i class="bi bi-x-circle-fill me-1"></i> Hết hàng
           </span>
+        <?php endif; ?>
+
+        <?php if ($gg): ?>
+          <span class="pc-badge-sale position-absolute top-0 end-0 m-2">-<?= GiamGia::fmtPct($gg['phan_tram']) ?>%</span>
         <?php endif; ?>
       </a>
 
@@ -62,7 +67,15 @@ function product_card(array $p): void
 
         <!-- Giá & Nút mua (đẩy xuống đáy) -->
         <div class="mt-auto pt-2">
-          <div class="pc-price mb-2"><?= money($p['GiaBan']) ?></div>
+          <div class="pc-price mb-2">
+            <?php if ($gg): ?>
+              <?= money($gg['gia_ban']) ?>
+              <small class="pc-old"><?= money($gg['gia_goc']) ?></small>
+              <div class="pc-sale-note">Còn <?= (int)$gg['ngay_con_lai'] ?> ngày</div>
+            <?php else: ?>
+              <?= money($p['GiaBan']) ?>
+            <?php endif; ?>
+          </div>
 
           <?php if (!$u || $u['role'] === 'KHACH_HANG'): ?>
             <form method="post" action="<?= url('pages/giohang.php') ?>">
@@ -120,6 +133,30 @@ function product_card(array $p): void
         padding: 4px 8px !important;
         border-radius: 6px !important;
         z-index: 2;
+      }
+
+      /* Giảm giá */
+      .pc-badge-sale {
+        background: #DC2626 !important;
+        color: #FFF !important;
+        font-size: 0.8rem !important;
+        font-weight: 700 !important;
+        padding: 4px 8px !important;
+        border-radius: 6px !important;
+        z-index: 2;
+      }
+      .pc-old {
+        font-size: 0.8rem !important;
+        font-weight: 400 !important;
+        color: #94A3B8 !important;
+        text-decoration: line-through !important;
+        margin-left: 4px;
+      }
+      .pc-sale-note {
+        font-family: inherit !important;
+        font-size: 0.75rem !important;
+        font-weight: 600 !important;
+        color: #DC2626 !important;
       }
 
       /* Text */

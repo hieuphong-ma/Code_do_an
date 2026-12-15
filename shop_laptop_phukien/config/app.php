@@ -21,8 +21,6 @@ define('LAPTOP_CPU_HANG', ['Intel', 'AMD']);
 // Dòng CPU: 'Hãng' => ['Tên hiển thị' => 'từ khóa tìm trong cột CPU']
 define('LAPTOP_CPU_DONG', [
     'Intel' => [
-        'Celeron'      => 'Celeron',
-        'Pentium'      => 'Pentium',
         'Core i3'      => 'i3',
         'Core i5'      => 'i5',
         'Core i7'      => 'i7',
@@ -32,7 +30,6 @@ define('LAPTOP_CPU_DONG', [
         'Core Ultra 9' => 'Ultra 9',
     ],
     'AMD' => [
-        'Athlon'      => 'Athlon',
         'Ryzen 3'     => 'Ryzen 3',
         'Ryzen 5'     => 'Ryzen 5',
         'Ryzen 7'     => 'Ryzen 7',
@@ -43,34 +40,26 @@ define('LAPTOP_CPU_DONG', [
     ],
 ]);
 
-define('LAPTOP_VGA_HANG', ['NVIDIA', 'AMD', 'Intel']);
+define('LAPTOP_VGA_HANG', ['NVIDIA', 'AMD', 'Onbroad']);
 // Dòng GPU: 'Hãng' => ['Tên hiển thị' => 'từ khóa tìm trong cột VGA']
 define('LAPTOP_VGA_DONG', [
     'NVIDIA' => [
-        'GeForce MX'        => 'GeForce MX',
         'GeForce GTX 10'    => 'GTX 10',
         'GeForce GTX 16'    => 'GTX 16',
         'GeForce RTX 20'    => 'RTX 20',
         'GeForce RTX 30'    => 'RTX 30',
         'GeForce RTX 40'    => 'RTX 40',
         'GeForce RTX 50'    => 'RTX 50',
-        'RTX A (workstation)' => 'RTX A',
-        'Quadro'            => 'Quadro',
     ],
     'AMD' => [
-        'Radeon Graphics (onboard)' => 'Radeon Graphics',
         'Radeon Vega (onboard)'     => 'Vega',
         'Radeon RX 5000'            => 'RX 5',
         'Radeon RX 6000'            => 'RX 6',
         'Radeon RX 7000'            => 'RX 7',
         'Radeon RX 9000'            => 'RX 9',
-        'Radeon Pro'                => 'Radeon Pro',
     ],
-    'Intel' => [
-        'Intel HD Graphics' => 'HD Graphics',
-        'Intel UHD Graphics' => 'UHD',
-        'Intel Iris Xe'     => 'Iris Xe',
-        'Intel Arc'         => 'Intel Arc',
+    'Onbroad' => [
+        'Onbroad' => 'Onbroad',
     ],
 ]);
 

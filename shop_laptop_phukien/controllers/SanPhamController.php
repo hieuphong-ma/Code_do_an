@@ -32,12 +32,18 @@ public static function save(int $id = 0): ?string
         'VGA' => $isLaptop ? post('VGA') : null,
         'SSD' => $isLaptop ? post('SSD') : null,
 
-        'GiaNhap' => (float)post('GiaNhap', 0),
+        // Giá nhập chỉ đổi qua phiếu nhập kho: form không gửi trường này nên luôn giữ giá trị cũ
+        'GiaNhap' => $id ? (float)($old['GiaNhap'] ?? 0) : 0,
         'GiaBan' => $id ? (float)($old['GiaBan'] ?? 0) : 0,
 
         'TrangThai' => post('TrangThai') === 'AN' ? 'AN' : 'HIEN',
         'SoLuongTon' => max(0, (int)post('SoLuongTon', 0)),
     ];
+
+    // Thêm mới: mã SKU luôn do hệ thống sinh theo danh mục (bỏ qua giá trị gửi lên)
+    if (!$id) {
+        $d['MaSKU'] = SanPham::suggestSku($category['TenDanhMuc'], $d['TenSanPham']);
+    }
 
     if (mb_strlen($d['TenSanPham']) < 3) {
         return 'Tên sản phẩm tối thiểu 3 ký tự.';
@@ -77,6 +83,12 @@ public static function save(int $id = 0): ?string
         }
     }
 
+    // Giảm giá theo mốc (giảm dần)
+    [$tiers, $giamGiaBatDau, $errGiamGia] = GiamGia::parse($_POST);
+    if ($errGiamGia) {
+        return $errGiamGia;
+    }
+
     try {
         $d['HinhAnh'] = upload_image(
             $_FILES['HinhAnh'] ?? [],
@@ -90,11 +102,35 @@ public static function save(int $id = 0): ?string
         ? $d['HinhAnh']
         : null;
 
-    try {
-        SanPham::save($d, $id);
-    } catch (Throwable $e) {
-        delete_image($newImage);
-        return 'Không thể lưu sản phẩm, vui lòng thử lại.';
+    $pdo = db();
+
+    for ($attempt = 0; ; $attempt++) {
+        try {
+            $pdo->beginTransaction();
+            $pid = SanPham::save($d, $id);
+
+            // Chỉ động tới bảng giảm giá khi có mốc mới hoặc cần xóa mốc cũ
+            if ($tiers || GiamGia::tiers($pid)) {
+                GiamGia::replace($pid, $tiers, $giamGiaBatDau);
+            }
+
+            $pdo->commit();
+            break;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            // Hai người cùng thêm sản phẩm một lúc và trùng SKU tự sinh: lấy số kế tiếp rồi thử lại
+            $dupSku = $e instanceof PDOException && (int)($e->errorInfo[1] ?? 0) === 1062;
+            if (!$id && $dupSku && $attempt < 4) {
+                $d['MaSKU'] = SanPham::suggestSku($category['TenDanhMuc'], $d['TenSanPham']);
+                continue;
+            }
+
+            delete_image($newImage);
+            return 'Không thể lưu sản phẩm, vui lòng thử lại.';
+        }
     }
 
     if ($newImage && !empty($old['HinhAnh'])) {

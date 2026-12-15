@@ -18,11 +18,12 @@ class DonHang
         $pdo->beginTransaction();
         try {
             $gid = GioHang::id($khId);
-            $st = $pdo->prepare('SELECT c.SoLuong, s.MaSanPham, s.TenSanPham, s.MaSKU, s.GiaBan, s.SoLuongTon, s.TrangThai
+            $st = $pdo->prepare('SELECT c.SoLuong, s.*
                 FROM ChiTietGioHang c JOIN SanPham s ON s.MaSanPham = c.MaSanPham
                 WHERE c.MaGioHang = ? ORDER BY s.MaSanPham FOR UPDATE');
             $st->execute([$gid]);
-            $lines = $st->fetchAll();
+            // Áp giá giảm của hôm nay: DonGia lưu đúng giá khách đã trả
+            $lines = array_map([GiamGia::class, 'apply'], $st->fetchAll());
             if (!$lines) throw new RuntimeException('Giỏ hàng đang trống.');
 
             $sub = 0;

@@ -18,7 +18,8 @@ class GioHang
         $s = db()->prepare('SELECT c.SoLuong, s.* FROM ChiTietGioHang c
             JOIN SanPham s ON s.MaSanPham = c.MaSanPham WHERE c.MaGioHang = ? ORDER BY c.NgayThem DESC');
         $s->execute([self::id($khId)]);
-        return $s->fetchAll();
+        // GiaBan trong giỏ là giá đã giảm hôm nay; giá gốc nằm ở GiaGoc
+        return array_map([GiamGia::class, 'apply'], $s->fetchAll());
     }
 
     public static function count(int $khId): int

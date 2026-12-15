@@ -809,9 +809,21 @@ include ROOT_PATH . '/includes/header.php';
                                 GIÁ BÁN CHÍNH HÃNG
                             </div>
 
+                            <?php $gg = GiamGia::info($p); ?>
                             <div class="detail-price">
-                                <?= money($p['GiaBan']) ?>
+                                <?php if ($gg): ?>
+                                    <?= money($gg['gia_ban']) ?>
+                                    <small class="text-muted ms-2" style="font-size:1rem;font-weight:400;"><s><?= money($gg['gia_goc']) ?></s></small>
+                                    <span class="badge text-bg-danger ms-2" style="font-size:.85rem;">-<?= GiamGia::fmtPct($gg['phan_tram']) ?>%</span>
+                                <?php else: ?>
+                                    <?= money($p['GiaBan']) ?>
+                                <?php endif; ?>
                             </div>
+                            <?php if ($gg): ?>
+                                <div class="text-danger fw-semibold small mt-1">
+                                    Giảm giá còn <?= (int)$gg['ngay_con_lai'] ?> ngày<?= $gg['moc_ke_tiep'] !== null ? ', sau đó giảm ' . GiamGia::fmtPct($gg['moc_ke_tiep']) . '%' : '' ?>.
+                                </div>
+                            <?php endif; ?>
 
                             <div class="detail-price-note">
                                 Giá bán theo dữ liệu quản lý của cửa hàng.
@@ -904,7 +916,7 @@ include ROOT_PATH . '/includes/header.php';
                         <div class="detail-spec-row">
                             <span>Giá bán</span>
                             <strong class="text-primary">
-                                <?= money($p['GiaBan']) ?>
+                                <?= money(GiamGia::price($p)) ?>
                             </strong>
                         </div>
 

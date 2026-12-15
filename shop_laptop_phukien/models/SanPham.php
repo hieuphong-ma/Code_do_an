@@ -146,6 +146,35 @@ public static function search(array $f = [], int $page = 1, int $per = PER_PAGE)
         return $s->fetch() ?: null;
     }
 
+    /**
+     * Mã SKU tự động kế tiếp của một danh mục, dạng TIENTO-0001 (số thứ tự tăng dần theo từng tiền tố).
+     * Chỉ tính các mã đúng dạng TIENTO-số, nên mã đặt tay như LTG-ASUS-G614JV không ảnh hưởng.
+     */
+    public static function nextSku(string $catName): string
+    {
+        $prefix = sku_prefix($catName);
+        $s = db()->prepare('SELECT MAX(CAST(SUBSTRING(MaSKU, ?) AS UNSIGNED)) FROM SanPham WHERE MaSKU REGEXP ?');
+        $s->execute([strlen($prefix) + 2, '^' . $prefix . '-[0-9]+$']);
+        return sprintf('%s-%04d', $prefix, (int)$s->fetchColumn() + 1);
+    }
+
+    /**
+     * Gợi ý SKU theo danh mục + tên sản phẩm: TIENTO-HÃNG-MẪU (VD: LTG-ASUS-G614JV).
+     * Trùng với sản phẩm khác thì thêm hậu tố -2, -3... Tên không đủ thông tin thì dùng số thứ tự (nextSku).
+     */
+    public static function suggestSku(string $catName, string $productName, int $exceptId = 0): string
+    {
+        $stem = sku_stem_from_name($productName);
+        if ($stem === '') return self::nextSku($catName);
+
+        $base = substr(sku_prefix($catName) . '-' . $stem, 0, 54);
+        $sku = $base;
+        for ($n = 2; self::skuExists($sku, $exceptId); $n++) {
+            $sku = $base . '-' . $n;
+        }
+        return $sku;
+    }
+
     public static function skuExists(string $sku, int $exceptId = 0): bool
     {
         $s = db()->prepare('SELECT 1 FROM SanPham WHERE MaSKU = ? AND MaSanPham <> ?');

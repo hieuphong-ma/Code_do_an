@@ -25,7 +25,14 @@ include ROOT_PATH . '/includes/admin_header.php';
         <?php endforeach; ?>
       </select>
     </div>
-    <div class="col-md-6"><label class="form-label">Mã SKU</label><input class="form-control text-uppercase" name="MaSKU" value="<?= e($v('MaSKU')) ?>" required></div>
+    <div class="col-md-6"><label class="form-label">Mã SKU</label>
+      <?php if ($id): ?>
+        <input class="form-control text-uppercase" name="MaSKU" value="<?= e($v('MaSKU')) ?>" required>
+      <?php else: ?>
+        <input class="form-control text-uppercase bg-light" id="skuInput" value="" placeholder="Chọn danh mục và nhập tên sản phẩm" readonly>
+        <div class="form-text">Mã tự sinh từ danh mục, hãng và mẫu trong tên sản phẩm; cấp chính thức khi lưu.</div>
+      <?php endif; ?>
+    </div>
     <div class="col-md-4"><label class="form-label">Giá nhập (₫)</label>
       <?php /* Không có thuộc tính name: trình duyệt không gửi trường này lên server. Giá nhập chỉ được cập nhật từ phiếu nhập kho. */ ?>
       <input class="form-control" value="<?= number_format((float)($sp['GiaNhap'] ?? 0), 0, ',', '.') ?>" disabled>
@@ -127,6 +134,46 @@ include ROOT_PATH . '/includes/admin_header.php';
       </div>
     </div>
 
+    <?php
+    // Các mốc giảm giá: lấy từ POST khi form báo lỗi, ngược lại lấy từ CSDL
+    $tiers = [];
+    if (is_post()) {
+        $ps = is_array($_POST['GiamGia_PhanTram'] ?? null) ? array_values($_POST['GiamGia_PhanTram']) : [];
+        $ns = is_array($_POST['GiamGia_SoNgay'] ?? null) ? array_values($_POST['GiamGia_SoNgay']) : [];
+        foreach ($ps as $i => $pt) { $tiers[] = ['PhanTram' => (string)$pt, 'SoNgay' => (string)($ns[$i] ?? '')]; }
+        $giamGiaBatDau = post('GiamGia_BatDau');
+    } elseif ($id) {
+        $tiers = GiamGia::tiers($id);
+        $giamGiaBatDau = $sp['GiamGiaBatDau'] ?? '';
+    } else {
+        $giamGiaBatDau = '';
+    }
+    ?>
+    <!-- Giảm giá theo mốc: % phải giảm dần theo từng mốc, mỗi mốc áp dụng trong N ngày -->
+    <div class="col-12">
+      <div class="border rounded p-3 bg-light">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="mb-0 fw-bold">Giảm giá theo mốc (giảm dần)</h6>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="addTier">+ Thêm mốc</button>
+        </div>
+        <div class="row g-2 text-muted small mb-1 d-none d-md-flex">
+          <div class="col-md-1">Mốc</div><div class="col-md-4">Giảm (%)</div><div class="col-md-4">Số ngày áp dụng</div><div class="col-md-3"></div>
+        </div>
+        <div id="tierList"></div>
+        <div class="form-text mb-2">Các mốc chạy lần lượt từ trên xuống kể từ ngày bắt đầu; phần trăm mốc sau phải nhỏ hơn mốc trước. Để trống toàn bộ nếu không giảm giá.</div>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label class="form-label">Ngày bắt đầu giảm giá</label>
+            <input type="date" class="form-control" name="GiamGia_BatDau" value="<?= e($giamGiaBatDau) ?>">
+          </div>
+          <div class="col-md-8">
+            <label class="form-label">Lịch giảm giá (xem trước)</label>
+            <div id="tierPreview" class="small text-muted" style="white-space:pre-line;">Chưa có mốc nào.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="col-12"><label class="form-label">Mô tả</label><textarea class="form-control" name="MoTa" rows="7" placeholder="Cấu hình, tính năng, bảo hành…"><?= e($v('MoTa')) ?></textarea></div>
   </div></div>
   <div class="col-lg-4"><div class="card-box">
@@ -150,6 +197,26 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   categorySelect.addEventListener('change', toggleLaptopConfig);
   toggleLaptopConfig();
+
+  // ----- Xem trước mã SKU tự động theo danh mục (chỉ khi thêm mới) -----
+  var skuInput = document.getElementById('skuInput');
+  if (skuInput) {
+    var nameInput = document.querySelector('input[name="TenSanPham"]');
+    var skuTimer = null, skuReq = 0;
+    function updateSku() {
+      var cat = categorySelect.value, name = nameInput.value.trim();
+      if (!cat || name.length < 3) { skuInput.value = ''; return; }
+      var my = ++skuReq;                                   // bỏ qua kết quả của yêu cầu cũ
+      fetch('sku.php?danhmuc=' + encodeURIComponent(cat) + '&ten=' + encodeURIComponent(name), { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (my === skuReq) skuInput.value = j.sku || ''; })
+        .catch(function () { /* mất kết nối: để trống, server vẫn tự cấp mã khi lưu */ });
+    }
+    function scheduleSku() { clearTimeout(skuTimer); skuTimer = setTimeout(updateSku, 300); }
+    categorySelect.addEventListener('change', updateSku);
+    nameInput.addEventListener('input', scheduleSku);
+    updateSku();
+  }
 
   // ----- Chọn hãng thì mới chọn được dòng của hãng đó -----
   var CPU = <?= json_encode(array_map('array_keys', LAPTOP_CPU_DONG), JSON_UNESCAPED_UNICODE) ?>;
@@ -180,6 +247,60 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   bindDependent('HangCPU', 'DongCPU', CPU, '-- Chọn dòng CPU --', 'Chọn hãng CPU trước');
   bindDependent('HangVGA', 'DongVGA', GPU, '-- Chọn dòng GPU --', 'Chọn hãng GPU trước');
+
+  // ----- Giảm giá theo mốc giảm dần -----
+  var tierList = document.getElementById('tierList');
+  var tierPreview = document.getElementById('tierPreview');
+  var BASE_PRICE = <?= (float)($sp['GiaBan'] ?? 0) ?>;
+  var initialTiers = <?= json_encode(array_map(fn($t) => ['p' => (string)$t['PhanTram'], 'n' => (string)$t['SoNgay']], $tiers), JSON_UNESCAPED_UNICODE) ?>;
+  var PCT = 'input[name="GiamGia_PhanTram[]"]', DAY = 'input[name="GiamGia_SoNgay[]"]';
+
+  function fmtMoney(n) { return Math.round(n).toLocaleString('vi-VN') + '₫'; }
+
+  function refreshTiers() {
+    var rows = tierList.querySelectorAll('.tier-row'), prev = Infinity, lines = [], day = 1;
+    rows.forEach(function (row, i) {
+      row.querySelector('.tier-no').textContent = i + 1;
+      var pi = row.querySelector(PCT), p = parseFloat(pi.value), n = parseInt(row.querySelector(DAY).value, 10);
+      var bad = !isNaN(p) && p >= prev;                       // mốc sau phải nhỏ hơn mốc trước
+      pi.setCustomValidity(bad ? 'Phần trăm mốc sau phải nhỏ hơn mốc trước' : '');
+      pi.classList.toggle('is-invalid', bad);
+      if (!isNaN(p)) prev = p;
+      if (p > 0 && n > 0) {
+        lines.push((n === 1 ? 'Ngày ' + day : 'Ngày ' + day + '–' + (day + n - 1)) + ': giảm ' + p + '%' +
+                   (BASE_PRICE > 0 ? ' → ' + fmtMoney(BASE_PRICE * (1 - p / 100)) : ''));
+        day += n;
+      }
+    });
+    tierPreview.textContent = lines.length ? lines.join('\n') : 'Chưa có mốc nào.';
+  }
+
+  function addTier(p, n) {
+    var row = document.createElement('div');
+    row.className = 'row g-2 align-items-center mb-2 tier-row';
+    row.innerHTML =
+      '<div class="col-md-1 fw-bold tier-no"></div>' +
+      '<div class="col-md-4"><div class="input-group"><input type="number" class="form-control" name="GiamGia_PhanTram[]" min="0.5" max="99.5" step="0.5" placeholder="VD: 30"><span class="input-group-text">%</span></div></div>' +
+      '<div class="col-md-4"><div class="input-group"><input type="number" class="form-control" name="GiamGia_SoNgay[]" min="1" max="365" step="1" placeholder="VD: 3"><span class="input-group-text">ngày</span></div></div>' +
+      '<div class="col-md-3"><button type="button" class="btn btn-sm btn-outline-danger">Xóa</button></div>';
+    row.querySelector(PCT).value = p;
+    row.querySelector(DAY).value = n;
+    row.querySelector('button').addEventListener('click', function () { row.remove(); refreshTiers(); });
+    tierList.appendChild(row);
+    refreshTiers();
+  }
+
+  document.getElementById('addTier').addEventListener('click', function () {
+    var rows = tierList.querySelectorAll('.tier-row');
+    if (rows.length >= <?= GiamGia::MAX_TIERS ?>) { return; }
+    var last = rows.length ? rows[rows.length - 1] : null;
+    var lp = last ? parseFloat(last.querySelector(PCT).value) : NaN;
+    var ln = last ? last.querySelector(DAY).value : '';
+    // Gợi ý mốc kế tiếp: giảm 10 điểm % so với mốc trước (tối thiểu 5%)
+    addTier(isNaN(lp) ? 30 : Math.max(lp - 10, 5), ln || 3);
+  });
+  tierList.addEventListener('input', refreshTiers);
+  initialTiers.forEach(function (t) { addTier(t.p, t.n); });
 });
 </script>
 <?php include ROOT_PATH . '/includes/admin_footer.php'; ?>

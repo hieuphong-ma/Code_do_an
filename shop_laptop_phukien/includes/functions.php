@@ -61,6 +61,101 @@ const LAPTOP_RAM = ['8GB', '16GB', '32GB', '64GB'];
 const LAPTOP_VGA = ['Onboard', 'RTX 3050', 'RTX 4050', 'RTX 4060', 'RTX 4070', 'RTX 4080', 'RTX 4090'];
 const LAPTOP_SSD = ['256GB', '512GB', '1TB', '2TB'];
 
+/** Bỏ dấu tiếng Việt, đổi về chữ thường không dấu: "Ổ cứng" -> "o cung" */
+function fold_vi(string $s): string
+{
+    $s = mb_strtolower($s);
+    $from = ['à','á','ạ','ả','ã','â','ầ','ấ','ậ','ẩ','ẫ','ă','ằ','ắ','ặ','ẳ','ẵ','è','é','ẹ','ẻ','ẽ','ê','ề','ế','ệ','ể','ễ',
+             'ì','í','ị','ỉ','ĩ','ò','ó','ọ','ỏ','õ','ô','ồ','ố','ộ','ổ','ỗ','ơ','ờ','ớ','ợ','ở','ỡ',
+             'ù','ú','ụ','ủ','ũ','ư','ừ','ứ','ự','ử','ữ','ỳ','ý','ỵ','ỷ','ỹ','đ'];
+    $to   = ['a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','a','e','e','e','e','e','e','e','e','e','e','e',
+             'i','i','i','i','i','o','o','o','o','o','o','o','o','o','o','o','o','o','o','o','o','o',
+             'u','u','u','u','u','u','u','u','u','u','u','y','y','y','y','y','d'];
+    return str_replace($from, $to, $s);
+}
+
+/**
+ * Tiền tố SKU theo danh mục (giữ đúng quy ước của dữ liệu mẫu: LTG, LTV, CH, BP, TN, OC, BL).
+ * Danh mục mới: "Laptop X" -> LT + chữ cái đầu của X; còn lại lấy chữ cái đầu mỗi từ (một từ thì lấy 2 chữ đầu).
+ */
+function sku_prefix(string $catName): string
+{
+    $name = trim(preg_replace('/[^a-z0-9]+/', ' ', fold_vi($catName)));
+    $fixed = [
+        'laptop gaming' => 'LTG', 'laptop van phong' => 'LTV', 'chuot' => 'CH', 'ban phim' => 'BP',
+        'tai nghe' => 'TN', 'o cung luu tru' => 'OC', 'balo tui' => 'BL',
+    ];
+    if (isset($fixed[$name])) return $fixed[$name];
+
+    $words = array_values(array_filter(explode(' ', $name)));
+    if (!$words) return 'SP';
+    if ($words[0] === 'laptop' && count($words) > 1) return 'LT' . strtoupper($words[1][0]);
+    if (count($words) === 1) return strtoupper(substr($words[0], 0, 2));
+    return strtoupper(implode('', array_map(fn($w) => $w[0], array_slice($words, 0, 3))));
+}
+
+/** Mã viết tắt của hãng dùng trong SKU (khóa: tên hãng không dấu, chữ thường). */
+const SKU_BRAND_CODE = [
+    'asus' => 'ASUS', 'acer' => 'ACER', 'dell' => 'DELL', 'hp' => 'HP', 'lenovo' => 'LENOVO', 'msi' => 'MSI',
+    'apple' => 'APPLE', 'macbook' => 'APPLE', 'gigabyte' => 'GIGABYTE', 'logitech' => 'LOGI', 'razer' => 'RAZER',
+    'corsair' => 'CORSAIR', 'steelseries' => 'STEEL', 'akko' => 'AKKO', 'keychron' => 'KEYCHRON',
+    'hyperx' => 'HYPERX', 'sony' => 'SONY', 'jbl' => 'JBL', 'samsung' => 'SAMSUNG', 'sandisk' => 'SANDISK',
+    'seagate' => 'SEAGATE', 'western digital' => 'WD', 'wd' => 'WD', 'kingston' => 'KINGSTON',
+    'crucial' => 'CRUCIAL', 'xiaomi' => 'XIAOMI', 'anker' => 'ANKER', 'techzone' => 'TZ', 'tz' => 'TZ',
+];
+
+/**
+ * Thân SKU lấy từ tên sản phẩm: HÃNG-MẪU, ví dụ "Laptop Gaming ASUS ROG Strix G16 G614JV (Core i7...)" -> "ASUS-G614JV".
+ * Hãng: từ đầu tiên khớp SKU_BRAND_CODE (không có thì lấy từ đầu tiên không phải từ chung chung).
+ * Mẫu: từ cuối cùng (trước dấu "(") có chứa số, bỏ qua dung lượng/năm như 16GB, 1TB, 2022.
+ * Trả về chuỗi rỗng nếu tên không đủ thông tin.
+ */
+function sku_stem_from_name(string $name): string
+{
+    $name = trim(explode('(', $name)[0]);                       // bỏ phần cấu hình trong ngoặc
+    $tokens = array_values(array_filter(explode(' ', preg_replace('/[^a-z0-9]+/', ' ', fold_vi($name)))));
+    if (!$tokens) return '';
+
+    $generic = ['laptop', 'gaming', 'van', 'phong', 'chuot', 'ban', 'phim', 'co', 'tai', 'nghe', 'o', 'cung', 'ssd', 'hdd',
+                'usb', 'the', 'nho', 'balo', 'tui', 'khong', 'day', 'chong', 'soc', 'inch', 'new', 'chinh', 'hang',
+                'man', 'hinh', 'cap', 'sac', 'loa', 'may', 'in', 'nhanh', 'pin'];
+
+    // Tìm hãng (ưu tiên cụm 2 từ như "western digital")
+    $brand = '';
+    $brandAt = -1;
+    foreach ($tokens as $i => $t) {
+        $two = $t . ' ' . ($tokens[$i + 1] ?? '');
+        if (isset(SKU_BRAND_CODE[$two])) { $brand = SKU_BRAND_CODE[$two]; $brandAt = $i + 1; break; }
+        if (isset(SKU_BRAND_CODE[$t]))   { $brand = SKU_BRAND_CODE[$t];   $brandAt = $i;     break; }
+    }
+    if ($brand === '') {
+        foreach ($tokens as $i => $t) {
+            if (!in_array($t, $generic, true) && !ctype_digit($t)) { $brand = strtoupper(substr($t, 0, 8)); $brandAt = $i; break; }
+        }
+    }
+
+    // Tìm mẫu trong các từ sau hãng:
+    //  1) ưu tiên mã lẫn chữ và số (G614JV, XM5, B13VFK) - lấy mã cuối cùng;
+    //  2) nếu không có: ghép từ tên đầu tiên với số cuối (INSPIRON-3530).
+    $mixed = $pure = $word = '';
+    foreach (array_slice($tokens, $brandAt + 1) as $t) {
+        if (preg_match('/^\d+(gb|tb|mb|w|hz|in|inch|l|mah|k)$/', $t)) continue;   // dung lượng, công suất...
+        if (preg_match('/^(19|20)\d\d$/', $t)) continue;                         // năm
+        $hasDigit = (bool)preg_match('/\d/', $t);
+        $hasLetter = (bool)preg_match('/[a-z]/', $t);
+        if ($hasDigit && $hasLetter) {
+            $mixed = strtoupper($t);
+        } elseif ($hasDigit) {
+            $pure = $t;
+        } elseif ($word === '' && strlen($t) >= 2 && !in_array($t, $generic, true)) {
+            $word = strtoupper(substr($t, 0, 10));
+        }
+    }
+    $model = $mixed !== '' ? $mixed : trim($word . '-' . $pure, '-');
+
+    return trim($brand . ($model !== '' ? '-' . $model : ''), '-');
+}
+
 function is_post(): bool { return $_SERVER['REQUEST_METHOD'] === 'POST'; }
 function post(string $k, $d = '') { return is_string($_POST[$k] ?? null) ? trim($_POST[$k]) : $d; }
 function get(string $k, $d = '') { return is_string($_GET[$k] ?? null) ? trim($_GET[$k]) : $d; }

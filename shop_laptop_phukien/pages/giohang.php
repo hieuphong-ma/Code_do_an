@@ -202,7 +202,7 @@ include ROOT_PATH . '/includes/header.php';
 
                 <div class="tz-price">
                   <div class="now"><?= money($i['GiaBan'] * $i['SoLuong']) ?></div>
-                  <div class="unit"><?= money($i['GiaBan']) ?> / máy</div>
+                  <div class="unit"><?= money($i['GiaBan']) ?> / máy<?php if (!empty($i['PhanTramGiam'])): ?> <s class="text-muted"><?= money($i['GiaGoc']) ?></s> <span class="text-danger">-<?= GiamGia::fmtPct((float)$i['PhanTramGiam']) ?>%</span><?php endif; ?></div>
                 </div>
 
                 <form method="post" onsubmit="return confirm('Xóa sản phẩm khỏi giỏ hàng?');" class="m-0">

@@ -2,10 +2,10 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 07, 2026 lúc 11:06 PM
--- Phiên bản máy phục vụ: 10.11.19-MariaDB
--- Phiên bản PHP: 8.3.37
+-- Host: 127.0.0.1
+-- Generation Time: Dec 15, 2026 at 06:02 AM
+-- Server version: 10.11.16-MariaDB
+-- PHP Version: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Cơ sở dữ liệu: `shop_laptop_phukien`
+-- Database: `shop_laptop_phukien`
 --
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `chitietdonhang`
+-- Table structure for table `chitietdonhang`
 --
 
 CREATE TABLE `chitietdonhang` (
@@ -38,16 +38,10 @@ CREATE TABLE `chitietdonhang` (
   `ThanhTien` decimal(15,2) GENERATED ALWAYS AS (`SoLuong` * `DonGia`) STORED
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `chitietdonhang`
---
-
-
-
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `chitietgiohang`
+-- Table structure for table `chitietgiohang`
 --
 
 CREATE TABLE `chitietgiohang` (
@@ -57,10 +51,17 @@ CREATE TABLE `chitietgiohang` (
   `NgayThem` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Dumping data for table `chitietgiohang`
+--
+
+INSERT INTO `chitietgiohang` (`MaGioHang`, `MaSanPham`, `SoLuong`, `NgayThem`) VALUES
+(2, 51, 1, '2026-12-15 11:29:21');
+
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `chitietkhuyenmai`
+-- Table structure for table `chitietkhuyenmai`
 --
 
 CREATE TABLE `chitietkhuyenmai` (
@@ -71,7 +72,7 @@ CREATE TABLE `chitietkhuyenmai` (
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `chitietphieunhap`
+-- Table structure for table `chitietphieunhap`
 --
 
 CREATE TABLE `chitietphieunhap` (
@@ -85,7 +86,7 @@ CREATE TABLE `chitietphieunhap` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `chitietphieunhap`
+-- Dumping data for table `chitietphieunhap`
 --
 
 INSERT INTO `chitietphieunhap` (`MaChiTietPhieuNhap`, `MaPhieuNhap`, `MaSanPham`, `SoLuong`, `DonGiaNhap`, `DonGiaBan`) VALUES
@@ -97,12 +98,14 @@ INSERT INTO `chitietphieunhap` (`MaChiTietPhieuNhap`, `MaPhieuNhap`, `MaSanPham`
 (6, 6, 12, 14, 1000000.00, 5000000000.00),
 (7, 7, 11, 19, 1500000.00, 2500000.00),
 (8, 8, 13, 7, 1500000.00, 2000000.00),
-(9, 9, 4, 14, 15000000.00, 20000000.00);
+(9, 9, 4, 14, 15000000.00, 20000000.00),
+(10, 10, 27, 10, 15000000.00, 30000000.00),
+(11, 11, 51, 6, 20000000.00, 40000000.00);
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `chitietphieuxuat`
+-- Table structure for table `chitietphieuxuat`
 --
 
 CREATE TABLE `chitietphieuxuat` (
@@ -113,16 +116,10 @@ CREATE TABLE `chitietphieuxuat` (
   `GhiChu` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `chitietphieuxuat`
---
-
-
-
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `danhgia`
+-- Table structure for table `danhgia`
 --
 
 CREATE TABLE `danhgia` (
@@ -138,7 +135,7 @@ CREATE TABLE `danhgia` (
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `danhmuc`
+-- Table structure for table `danhmuc`
 --
 
 CREATE TABLE `danhmuc` (
@@ -150,15 +147,22 @@ CREATE TABLE `danhmuc` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `danhmuc`
+-- Dumping data for table `danhmuc`
 --
 
-
+INSERT INTO `danhmuc` (`MaDanhMuc`, `TenDanhMuc`, `MoTa`, `TrangThai`, `NgayTao`) VALUES
+(9, 'Laptop Gaming', 'Laptop hiệu năng cao cho game và đồ họa.', 'HIEN', '2026-12-08 05:30:02'),
+(10, 'Laptop Văn phòng', 'Mỏng nhẹ, pin trâu, phù hợp học tập và làm việc.', 'HIEN', '2026-12-08 05:30:02'),
+(11, 'Chuột', 'Chuột có dây, không dây, gaming.', 'HIEN', '2026-12-08 05:30:02'),
+(12, 'Bàn phím', 'Bàn phím cơ và bàn phím văn phòng.', 'HIEN', '2026-12-08 05:30:02'),
+(13, 'Tai nghe', 'Tai nghe chụp tai, in-ear, gaming.', 'HIEN', '2026-12-08 05:30:02'),
+(14, 'Ổ cứng & Lưu trữ', 'SSD, HDD, thẻ nhớ, USB.', 'HIEN', '2026-12-08 05:30:02'),
+(15, 'Balo & Túi', 'Balo, túi chống sốc cho laptop.', 'HIEN', '2026-12-08 05:30:02');
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `donhang`
+-- Table structure for table `donhang`
 --
 
 CREATE TABLE `donhang` (
@@ -179,15 +183,30 @@ CREATE TABLE `donhang` (
   `NgayCapNhat` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- --------------------------------------------------------
+
 --
--- Đang đổ dữ liệu cho bảng `donhang`
+-- Table structure for table `giamgiasanpham`
 --
 
+CREATE TABLE `giamgiasanpham` (
+  `MaSanPham` bigint(20) UNSIGNED NOT NULL,
+  `ThuTu` tinyint(3) UNSIGNED NOT NULL COMMENT 'Thứ tự mốc (1 = chạy đầu tiên)',
+  `PhanTram` decimal(5,2) NOT NULL COMMENT 'Phần trăm giảm của mốc',
+  `SoNgay` smallint(5) UNSIGNED NOT NULL COMMENT 'Số ngày áp dụng mốc này'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `giamgiasanpham`
+--
+
+INSERT INTO `giamgiasanpham` (`MaSanPham`, `ThuTu`, `PhanTram`, `SoNgay`) VALUES
+(51, 1, 30.00, 3);
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `giohang`
+-- Table structure for table `giohang`
 --
 
 CREATE TABLE `giohang` (
@@ -198,14 +217,16 @@ CREATE TABLE `giohang` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `giohang`
+-- Dumping data for table `giohang`
 --
 
+INSERT INTO `giohang` (`MaGioHang`, `MaKhachHang`, `NgayTao`, `NgayCapNhat`) VALUES
+(2, 2, '2026-12-09 22:08:01', '2026-12-09 22:08:01');
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `khachhang`
+-- Table structure for table `khachhang`
 --
 
 CREATE TABLE `khachhang` (
@@ -220,16 +241,17 @@ CREATE TABLE `khachhang` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `khachhang`
+-- Dumping data for table `khachhang`
 --
 
 INSERT INTO `khachhang` (`MaKhachHang`, `MaTaiKhoan`, `HoTen`, `NgaySinh`, `GioiTinh`, `DiaChi`, `GhiChu`, `NgayTao`) VALUES
-(1, 2, 'NTD', NULL, NULL, NULL, NULL, '2026-12-06 16:10:22');
+(1, 2, 'NTD', NULL, NULL, NULL, NULL, '2026-12-06 16:10:22'),
+(2, 6, 'phong', NULL, NULL, NULL, NULL, '2026-12-09 22:08:01');
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `khuyenmai`
+-- Table structure for table `khuyenmai`
 --
 
 CREATE TABLE `khuyenmai` (
@@ -250,7 +272,7 @@ CREATE TABLE `khuyenmai` (
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `lichsudonhang`
+-- Table structure for table `lichsudonhang`
 --
 
 CREATE TABLE `lichsudonhang` (
@@ -263,15 +285,10 @@ CREATE TABLE `lichsudonhang` (
   `ThoiGian` datetime NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `lichsudonhang`
---
-
-
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `nhacungcap`
+-- Table structure for table `nhacungcap`
 --
 
 CREATE TABLE `nhacungcap` (
@@ -286,7 +303,7 @@ CREATE TABLE `nhacungcap` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `nhacungcap`
+-- Dumping data for table `nhacungcap`
 --
 
 INSERT INTO `nhacungcap` (`MaNhaCungCap`, `TenNhaCungCap`, `NguoiLienHe`, `SoDienThoai`, `Email`, `DiaChi`, `TrangThai`, `NgayTao`) VALUES
@@ -295,7 +312,7 @@ INSERT INTO `nhacungcap` (`MaNhaCungCap`, `TenNhaCungCap`, `NguoiLienHe`, `SoDie
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `nhanvien`
+-- Table structure for table `nhanvien`
 --
 
 CREATE TABLE `nhanvien` (
@@ -309,14 +326,16 @@ CREATE TABLE `nhanvien` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `nhanvien`
+-- Dumping data for table `nhanvien`
 --
 
+INSERT INTO `nhanvien` (`MaNhanVien`, `MaTaiKhoan`, `HoTen`, `ChucVu`, `NgayVaoLam`, `DiaChi`, `TrangThai`) VALUES
+(4, 5, 'Quản Trị Viên', 'Quản trị hệ thống', '2026-12-08', NULL, 'DANG_LAM');
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `phieunhap`
+-- Table structure for table `phieunhap`
 --
 
 CREATE TABLE `phieunhap` (
@@ -331,14 +350,17 @@ CREATE TABLE `phieunhap` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `phieunhap`
+-- Dumping data for table `phieunhap`
 --
 
+INSERT INTO `phieunhap` (`MaPhieuNhap`, `MaNhaCungCap`, `MaNhanVien`, `MaPhieuNhapCode`, `NgayNhap`, `TongTienNhap`, `GhiChu`, `TrangThai`) VALUES
+(10, 1, 4, 'PN261208053104726', '2026-12-08 05:31:04', 150000000.00, NULL, 'DA_XAC_NHAN'),
+(11, 1, 4, 'PN261215112502788', '2026-12-15 11:25:02', 120000000.00, NULL, 'DA_XAC_NHAN');
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `phieuxuat`
+-- Table structure for table `phieuxuat`
 --
 
 CREATE TABLE `phieuxuat` (
@@ -352,15 +374,10 @@ CREATE TABLE `phieuxuat` (
   `MaDonHang` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `phieuxuat`
---
-
-
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `sanpham`
+-- Table structure for table `sanpham`
 --
 
 CREATE TABLE `sanpham` (
@@ -374,18 +391,17 @@ CREATE TABLE `sanpham` (
   `SSD` varchar(50) DEFAULT NULL,
   `GiaNhap` decimal(15,2) NOT NULL DEFAULT 0.00,
   `GiaBan` decimal(15,2) NOT NULL,
+  `GiamGiaBatDau` date DEFAULT NULL COMMENT 'Ngày bắt đầu mốc giảm giá đầu tiên',
   `SoLuongTon` int(10) UNSIGNED NOT NULL DEFAULT 0,
   `HinhAnh` varchar(500) DEFAULT NULL,
   `TrangThai` enum('HIEN','AN') NOT NULL DEFAULT 'HIEN' COMMENT 'AN la an khoi website, khong xoa ban ghi',
   `NgayTao` datetime NOT NULL DEFAULT current_timestamp(),
-  `NgayCapNhat` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `NgayCapNhat` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `GiamGia_NgayBatDau` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `sanpham`
---
 
--- Cấu trúc bảng cho bảng `taikhoan`
+-- Table structure for table `taikhoan`
 --
 
 CREATE TABLE `taikhoan` (
@@ -401,13 +417,17 @@ CREATE TABLE `taikhoan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `taikhoan`
+-- Dumping data for table `taikhoan`
 --
+
+INSERT INTO `taikhoan` (`MaTaiKhoan`, `TenDangNhap`, `Email`, `MatKhau`, `SoDienThoai`, `VaiTro`, `TrangThai`, `NgayTao`, `NgayCapNhat`) VALUES
+(5, 'admin', 'admin@techzone.vn', '$2y$12$ehxJCx7Buh8GodQGIEohSusTA17Q0Inb4Xctc5o9Mma.WMoOiUfJ6', '0900000001', 'QUAN_TRI', 'HOAT_DONG', '2026-12-08 05:30:02', '2026-12-08 05:30:02'),
+(6, 'phong', 'bant63307@gmail.com', '$2y$12$uBRvbmpCMav.aE6UavGNfONuntUeGvxdEs.sslS8YG6DgEzPPlenm', '0919053569', 'KHACH_HANG', 'HOAT_DONG', '2026-12-09 22:08:01', '2026-12-09 22:08:01');
 
 -- --------------------------------------------------------
 
 --
--- Cấu trúc bảng cho bảng `thanhtoan`
+-- Table structure for table `thanhtoan`
 --
 
 CREATE TABLE `thanhtoan` (
@@ -422,15 +442,11 @@ CREATE TABLE `thanhtoan` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- Đang đổ dữ liệu cho bảng `thanhtoan`
+-- Indexes for dumped tables
 --
 
 --
--- Chỉ mục cho các bảng đã đổ
---
-
---
--- Chỉ mục cho bảng `chitietdonhang`
+-- Indexes for table `chitietdonhang`
 --
 ALTER TABLE `chitietdonhang`
   ADD PRIMARY KEY (`MaChiTietDonHang`),
@@ -438,21 +454,21 @@ ALTER TABLE `chitietdonhang`
   ADD KEY `idx_ctdonhang_sanpham` (`MaSanPham`);
 
 --
--- Chỉ mục cho bảng `chitietgiohang`
+-- Indexes for table `chitietgiohang`
 --
 ALTER TABLE `chitietgiohang`
   ADD PRIMARY KEY (`MaGioHang`,`MaSanPham`),
   ADD KEY `idx_ctgiohang_sanpham` (`MaSanPham`);
 
 --
--- Chỉ mục cho bảng `chitietkhuyenmai`
+-- Indexes for table `chitietkhuyenmai`
 --
 ALTER TABLE `chitietkhuyenmai`
   ADD PRIMARY KEY (`MaKhuyenMai`,`MaSanPham`),
   ADD KEY `idx_ctkhuyenmai_sanpham` (`MaSanPham`);
 
 --
--- Chỉ mục cho bảng `chitietphieunhap`
+-- Indexes for table `chitietphieunhap`
 --
 ALTER TABLE `chitietphieunhap`
   ADD PRIMARY KEY (`MaChiTietPhieuNhap`),
@@ -460,7 +476,7 @@ ALTER TABLE `chitietphieunhap`
   ADD KEY `idx_ctphieunhap_sanpham` (`MaSanPham`);
 
 --
--- Chỉ mục cho bảng `chitietphieuxuat`
+-- Indexes for table `chitietphieuxuat`
 --
 ALTER TABLE `chitietphieuxuat`
   ADD PRIMARY KEY (`MaChiTietPhieuXuat`),
@@ -468,7 +484,7 @@ ALTER TABLE `chitietphieuxuat`
   ADD KEY `idx_ctphieuxuat_sanpham` (`MaSanPham`);
 
 --
--- Chỉ mục cho bảng `danhgia`
+-- Indexes for table `danhgia`
 --
 ALTER TABLE `danhgia`
   ADD PRIMARY KEY (`MaDanhGia`),
@@ -477,7 +493,7 @@ ALTER TABLE `danhgia`
   ADD KEY `idx_danhgia_khachhang` (`MaKhachHang`);
 
 --
--- Chỉ mục cho bảng `danhmuc`
+-- Indexes for table `danhmuc`
 --
 ALTER TABLE `danhmuc`
   ADD PRIMARY KEY (`MaDanhMuc`),
@@ -485,7 +501,7 @@ ALTER TABLE `danhmuc`
   ADD KEY `idx_danhmuc_trangthai_ten` (`TrangThai`,`TenDanhMuc`);
 
 --
--- Chỉ mục cho bảng `donhang`
+-- Indexes for table `donhang`
 --
 ALTER TABLE `donhang`
   ADD PRIMARY KEY (`MaDonHang`),
@@ -495,14 +511,20 @@ ALTER TABLE `donhang`
   ADD KEY `idx_donhang_trangthai_ngay` (`TrangThai`,`NgayDat`);
 
 --
--- Chỉ mục cho bảng `giohang`
+-- Indexes for table `giamgiasanpham`
+--
+ALTER TABLE `giamgiasanpham`
+  ADD PRIMARY KEY (`MaSanPham`,`ThuTu`);
+
+--
+-- Indexes for table `giohang`
 --
 ALTER TABLE `giohang`
   ADD PRIMARY KEY (`MaGioHang`),
   ADD UNIQUE KEY `uq_giohang_khachhang` (`MaKhachHang`);
 
 --
--- Chỉ mục cho bảng `khachhang`
+-- Indexes for table `khachhang`
 --
 ALTER TABLE `khachhang`
   ADD PRIMARY KEY (`MaKhachHang`),
@@ -510,7 +532,7 @@ ALTER TABLE `khachhang`
   ADD KEY `idx_khachhang_hoten` (`HoTen`);
 
 --
--- Chỉ mục cho bảng `khuyenmai`
+-- Indexes for table `khuyenmai`
 --
 ALTER TABLE `khuyenmai`
   ADD PRIMARY KEY (`MaKhuyenMai`),
@@ -518,7 +540,7 @@ ALTER TABLE `khuyenmai`
   ADD KEY `idx_khuyenmai_trangthai_thoigian` (`TrangThai`,`NgayBatDau`,`NgayKetThuc`);
 
 --
--- Chỉ mục cho bảng `lichsudonhang`
+-- Indexes for table `lichsudonhang`
 --
 ALTER TABLE `lichsudonhang`
   ADD PRIMARY KEY (`MaLichSu`),
@@ -526,7 +548,7 @@ ALTER TABLE `lichsudonhang`
   ADD KEY `idx_lichsu_nhanvien` (`MaNhanVien`);
 
 --
--- Chỉ mục cho bảng `nhacungcap`
+-- Indexes for table `nhacungcap`
 --
 ALTER TABLE `nhacungcap`
   ADD PRIMARY KEY (`MaNhaCungCap`),
@@ -534,7 +556,7 @@ ALTER TABLE `nhacungcap`
   ADD KEY `idx_nhacungcap_sdt` (`SoDienThoai`);
 
 --
--- Chỉ mục cho bảng `nhanvien`
+-- Indexes for table `nhanvien`
 --
 ALTER TABLE `nhanvien`
   ADD PRIMARY KEY (`MaNhanVien`),
@@ -543,7 +565,7 @@ ALTER TABLE `nhanvien`
   ADD KEY `idx_nhanvien_trangthai` (`TrangThai`);
 
 --
--- Chỉ mục cho bảng `phieunhap`
+-- Indexes for table `phieunhap`
 --
 ALTER TABLE `phieunhap`
   ADD PRIMARY KEY (`MaPhieuNhap`),
@@ -552,7 +574,7 @@ ALTER TABLE `phieunhap`
   ADD KEY `idx_phieunhap_nhanvien_ngay` (`MaNhanVien`,`NgayNhap`);
 
 --
--- Chỉ mục cho bảng `phieuxuat`
+-- Indexes for table `phieuxuat`
 --
 ALTER TABLE `phieuxuat`
   ADD PRIMARY KEY (`MaPhieuXuat`),
@@ -562,7 +584,7 @@ ALTER TABLE `phieuxuat`
   ADD KEY `idx_phieuxuat_loai_trangthai` (`LoaiXuat`,`TrangThai`);
 
 --
--- Chỉ mục cho bảng `sanpham`
+-- Indexes for table `sanpham`
 --
 ALTER TABLE `sanpham`
   ADD PRIMARY KEY (`MaSanPham`),
@@ -574,7 +596,7 @@ ALTER TABLE `sanpham`
 ALTER TABLE `sanpham` ADD FULLTEXT KEY `ft_sanpham_ten_mota` (`TenSanPham`,`MoTa`);
 
 --
--- Chỉ mục cho bảng `taikhoan`
+-- Indexes for table `taikhoan`
 --
 ALTER TABLE `taikhoan`
   ADD PRIMARY KEY (`MaTaiKhoan`),
@@ -584,7 +606,7 @@ ALTER TABLE `taikhoan`
   ADD KEY `idx_taikhoan_vaitro_trangthai` (`VaiTro`,`TrangThai`);
 
 --
--- Chỉ mục cho bảng `thanhtoan`
+-- Indexes for table `thanhtoan`
 --
 ALTER TABLE `thanhtoan`
   ADD PRIMARY KEY (`MaThanhToan`),
@@ -592,213 +614,141 @@ ALTER TABLE `thanhtoan`
   ADD KEY `idx_thanhtoan_donhang_trangthai` (`MaDonHang`,`TrangThai`);
 
 --
--- AUTO_INCREMENT cho các bảng đã đổ
+-- AUTO_INCREMENT for dumped tables
 --
 
 --
--- AUTO_INCREMENT cho bảng `chitietdonhang`
+-- AUTO_INCREMENT for table `chitietdonhang`
 --
 ALTER TABLE `chitietdonhang`
   MODIFY `MaChiTietDonHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT cho bảng `chitietphieunhap`
+-- AUTO_INCREMENT for table `chitietphieunhap`
 --
 ALTER TABLE `chitietphieunhap`
-  MODIFY `MaChiTietPhieuNhap` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `MaChiTietPhieuNhap` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
--- AUTO_INCREMENT cho bảng `chitietphieuxuat`
+-- AUTO_INCREMENT for table `chitietphieuxuat`
 --
 ALTER TABLE `chitietphieuxuat`
   MODIFY `MaChiTietPhieuXuat` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT cho bảng `danhgia`
+-- AUTO_INCREMENT for table `danhgia`
 --
 ALTER TABLE `danhgia`
   MODIFY `MaDanhGia` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT cho bảng `danhmuc`
+-- AUTO_INCREMENT for table `danhmuc`
 --
 ALTER TABLE `danhmuc`
-  MODIFY `MaDanhMuc` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `MaDanhMuc` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
--- AUTO_INCREMENT cho bảng `donhang`
+-- AUTO_INCREMENT for table `donhang`
 --
 ALTER TABLE `donhang`
   MODIFY `MaDonHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- AUTO_INCREMENT cho bảng `giohang`
+-- AUTO_INCREMENT for table `giohang`
 --
 ALTER TABLE `giohang`
-  MODIFY `MaGioHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `MaGioHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT cho bảng `khachhang`
+-- AUTO_INCREMENT for table `khachhang`
 --
 ALTER TABLE `khachhang`
-  MODIFY `MaKhachHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `MaKhachHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
--- AUTO_INCREMENT cho bảng `khuyenmai`
+-- AUTO_INCREMENT for table `khuyenmai`
 --
 ALTER TABLE `khuyenmai`
   MODIFY `MaKhuyenMai` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT;
 
 --
--- AUTO_INCREMENT cho bảng `lichsudonhang`
+-- AUTO_INCREMENT for table `lichsudonhang`
 --
 ALTER TABLE `lichsudonhang`
   MODIFY `MaLichSu` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
--- AUTO_INCREMENT cho bảng `nhacungcap`
+-- AUTO_INCREMENT for table `nhacungcap`
 --
 ALTER TABLE `nhacungcap`
   MODIFY `MaNhaCungCap` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
--- AUTO_INCREMENT cho bảng `nhanvien`
+-- AUTO_INCREMENT for table `nhanvien`
 --
 ALTER TABLE `nhanvien`
-  MODIFY `MaNhanVien` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `MaNhanVien` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT cho bảng `phieunhap`
+-- AUTO_INCREMENT for table `phieunhap`
 --
 ALTER TABLE `phieunhap`
-  MODIFY `MaPhieuNhap` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `MaPhieuNhap` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
--- AUTO_INCREMENT cho bảng `phieuxuat`
+-- AUTO_INCREMENT for table `phieuxuat`
 --
 ALTER TABLE `phieuxuat`
   MODIFY `MaPhieuXuat` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- AUTO_INCREMENT cho bảng `sanpham`
+-- AUTO_INCREMENT for table `sanpham`
 --
 ALTER TABLE `sanpham`
-  MODIFY `MaSanPham` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `MaSanPham` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=53;
 
 --
--- AUTO_INCREMENT cho bảng `taikhoan`
+-- AUTO_INCREMENT for table `taikhoan`
 --
 ALTER TABLE `taikhoan`
-  MODIFY `MaTaiKhoan` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `MaTaiKhoan` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- AUTO_INCREMENT cho bảng `thanhtoan`
+-- AUTO_INCREMENT for table `thanhtoan`
 --
 ALTER TABLE `thanhtoan`
   MODIFY `MaThanhToan` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
--- Ràng buộc đối với các bảng kết xuất
+-- Constraints for dumped tables
 --
 
 --
--- Ràng buộc cho bảng `chitietdonhang`
+-- Constraints for table `chitietdonhang`
 --
 ALTER TABLE `chitietdonhang`
   ADD CONSTRAINT `fk_ctdonhang_donhang` FOREIGN KEY (`MaDonHang`) REFERENCES `donhang` (`MaDonHang`) ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_ctdonhang_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON UPDATE CASCADE;
 
 --
--- Ràng buộc cho bảng `chitietgiohang`
+-- Constraints for table `chitietgiohang`
 --
 ALTER TABLE `chitietgiohang`
   ADD CONSTRAINT `fk_ctgiohang_giohang` FOREIGN KEY (`MaGioHang`) REFERENCES `giohang` (`MaGioHang`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_ctgiohang_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON UPDATE CASCADE;
 
 --
--- Ràng buộc cho bảng `chitietkhuyenmai`
+-- Constraints for table `chitietkhuyenmai`
 --
 ALTER TABLE `chitietkhuyenmai`
   ADD CONSTRAINT `fk_ctkhuyenmai_khuyenmai` FOREIGN KEY (`MaKhuyenMai`) REFERENCES `khuyenmai` (`MaKhuyenMai`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_ctkhuyenmai_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON UPDATE CASCADE;
 
 --
--- Ràng buộc cho bảng `chitietphieunhap`
+-- Constraints for table `giamgiasanpham`
 --
-ALTER TABLE `chitietphieunhap`
-  ADD CONSTRAINT `fk_ctphieunhap_phieunhap` FOREIGN KEY (`MaPhieuNhap`) REFERENCES `phieunhap` (`MaPhieuNhap`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ctphieunhap_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `chitietphieuxuat`
---
-ALTER TABLE `chitietphieuxuat`
-  ADD CONSTRAINT `fk_ctphieuxuat_phieuxuat` FOREIGN KEY (`MaPhieuXuat`) REFERENCES `phieuxuat` (`MaPhieuXuat`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_ctphieuxuat_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `danhgia`
---
-ALTER TABLE `danhgia`
-  ADD CONSTRAINT `fk_danhgia_khachhang` FOREIGN KEY (`MaKhachHang`) REFERENCES `khachhang` (`MaKhachHang`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_danhgia_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `donhang`
---
-ALTER TABLE `donhang`
-  ADD CONSTRAINT `fk_donhang_khachhang` FOREIGN KEY (`MaKhachHang`) REFERENCES `khachhang` (`MaKhachHang`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_donhang_nhanvien` FOREIGN KEY (`MaNhanVien`) REFERENCES `nhanvien` (`MaNhanVien`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `giohang`
---
-ALTER TABLE `giohang`
-  ADD CONSTRAINT `fk_giohang_khachhang` FOREIGN KEY (`MaKhachHang`) REFERENCES `khachhang` (`MaKhachHang`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `khachhang`
---
-ALTER TABLE `khachhang`
-  ADD CONSTRAINT `fk_khachhang_taikhoan` FOREIGN KEY (`MaTaiKhoan`) REFERENCES `taikhoan` (`MaTaiKhoan`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `lichsudonhang`
---
-ALTER TABLE `lichsudonhang`
-  ADD CONSTRAINT `fk_lichsu_donhang` FOREIGN KEY (`MaDonHang`) REFERENCES `donhang` (`MaDonHang`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_lichsu_nhanvien` FOREIGN KEY (`MaNhanVien`) REFERENCES `nhanvien` (`MaNhanVien`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `nhanvien`
---
-ALTER TABLE `nhanvien`
-  ADD CONSTRAINT `fk_nhanvien_taikhoan` FOREIGN KEY (`MaTaiKhoan`) REFERENCES `taikhoan` (`MaTaiKhoan`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `phieunhap`
---
-ALTER TABLE `phieunhap`
-  ADD CONSTRAINT `fk_phieunhap_nhacungcap` FOREIGN KEY (`MaNhaCungCap`) REFERENCES `nhacungcap` (`MaNhaCungCap`) ON UPDATE CASCADE,
-  ADD CONSTRAINT `fk_phieunhap_nhanvien` FOREIGN KEY (`MaNhanVien`) REFERENCES `nhanvien` (`MaNhanVien`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `phieuxuat`
---
-ALTER TABLE `phieuxuat`
-  ADD CONSTRAINT `fk_phieuxuat_nhanvien` FOREIGN KEY (`MaNhanVien`) REFERENCES `nhanvien` (`MaNhanVien`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `sanpham`
---
-ALTER TABLE `sanpham`
-  ADD CONSTRAINT `fk_sanpham_danhmuc` FOREIGN KEY (`MaDanhMuc`) REFERENCES `danhmuc` (`MaDanhMuc`) ON UPDATE CASCADE;
-
---
--- Ràng buộc cho bảng `thanhtoan`
---
-ALTER TABLE `thanhtoan`
-  ADD CONSTRAINT `fk_thanhtoan_donhang` FOREIGN KEY (`MaDonHang`) REFERENCES `donhang` (`MaDonHang`) ON UPDATE CASCADE;
+ALTER TABLE `giamgiasanpham`
+  ADD CONSTRAINT `fk_giamgia_sanpham` FOREIGN KEY (`MaSanPham`) REFERENCES `sanpham` (`MaSanPham`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
