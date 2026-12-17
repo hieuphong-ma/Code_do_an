@@ -240,10 +240,11 @@ include ROOT_PATH . '/includes/header.php';
               <span>Giao nhanh 2 giờ nội thành TP.HCM, kiểm tra máy trước khi thanh toán</span>
             </div>
             <div class="d-flex align-items-center gap-2 text-tz-black">
-              <i class="bi bi-credit-card text-tz-sea fs-5"></i>
-              <span>Hỗ trợ trả góp 0% qua thẻ tín dụng</span>
+              
+              
             </div>
           </div>
+          <p></p>
         </div>
 
         <!-- CỘT PHẢI: TÓM TẮT ĐƠN HÀNG -->

@@ -3,11 +3,99 @@ require_once __DIR__ . '/../config/app.php';
 require_customer();
 $u = current_user();
 $khId = (int)$u['kh_id'];
-
+$kh = KhachHang::find($khId);
 DonHangController::customerCancel($u);
 DonHangController::customerConfirmReceived($u);
 
 $msg = null;
+
+/* =========================
+   CẬP NHẬT ẢNH ĐẠI DIỆN
+========================= */
+if (is_post() && post('action') === 'avatar') {
+    csrf_check();
+
+    if (
+        !isset($_FILES['avatar']) ||
+        $_FILES['avatar']['error'] !== UPLOAD_ERR_OK
+    ) {
+        $msg = ['danger', 'Vui lòng chọn ảnh hợp lệ để tải lên.'];
+    } else {
+        $file = $_FILES['avatar'];
+
+        // Giới hạn dung lượng 30MB
+        if ($file['size'] > 30 * 1024 * 1024) {
+    $msg = ['danger', 'Ảnh đại diện không được vượt quá 5 MB.'];
+      } else {
+            $imageInfo = @getimagesize($file['tmp_name']);
+            $mime = $imageInfo['mime'] ?? '';
+
+            $allowedTypes = [
+                'image/jpeg' => 'jpg',
+                'image/png'  => 'png',
+                'image/webp' => 'webp'
+            ];
+
+            if (!$imageInfo || !isset($allowedTypes[$mime])) {
+                $msg = ['danger', 'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.'];
+            } else {
+                $uploadDir = ROOT_PATH . '/assets/images/avatar/';
+
+                if (
+                    !is_dir($uploadDir) &&
+                    !mkdir($uploadDir, 0755, true)
+                ) {
+                    $msg = ['danger', 'Không thể tạo thư mục lưu ảnh.'];
+                } else {
+                    $extension = $allowedTypes[$mime];
+
+                    $newAvatar = 'avatar_' . $khId . '_' .
+                        bin2hex(random_bytes(8)) . '.' . $extension;
+
+                    $targetPath = $uploadDir . $newAvatar;
+
+                    if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+                        try {
+                            $oldAvatar = $kh['Avatar'] ?? null;
+
+                            // Lưu tên ảnh mới vào database
+                            KhachHang::updateAvatar($khId, $newAvatar);
+
+                            // Xóa ảnh cũ sau khi cập nhật thành công
+                            if ($oldAvatar) {
+                                $oldName = basename($oldAvatar);
+                                $oldPath = $uploadDir . $oldName;
+
+                                if (
+                                    $oldName !== $newAvatar &&
+                                    is_file($oldPath)
+                                ) {
+                                    @unlink($oldPath);
+                                }
+                            }
+
+                            flash('success', 'Đã cập nhật ảnh đại diện.');
+                            redirect('pages/taikhoan.php?tab=thongtin');
+
+                        } catch (Throwable $e) {
+                            if (is_file($targetPath)) {
+                                @unlink($targetPath);
+                            }
+
+                            $msg = ['danger', 'Không thể cập nhật ảnh đại diện.'];
+                        }
+                    } else {
+                        $msg = ['danger', 'Không thể lưu ảnh. Vui lòng thử lại.'];
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* =========================
+   CẬP NHẬT THÔNG TIN CÁ NHÂN
+========================= */
 if (is_post() && post('action') === 'profile') {
     csrf_check();
     $email = strtolower(post('email')); $phone = post('sdt');
@@ -86,7 +174,8 @@ include ROOT_PATH . '/includes/header.php';
     background: linear-gradient(180deg, #fff, var(--tz-paper));
   }
   .tz-avatar {
-    width: 72px; height: 72px;
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--tz-sea), var(--tz-sea-dark));
     color: white;
@@ -97,7 +186,24 @@ include ROOT_PATH . '/includes/header.php';
     font-weight: 700;
     margin-bottom: 0.75rem;
     box-shadow: 0 8px 16px -6px rgba(10, 102, 194, 0.4);
-  }
+    overflow: hidden;
+    border: 3px solid white;
+}
+
+.tz-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tz-avatar-upload {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.tz-avatar-upload input {
+    font-size: 0.8rem;
+}
   .tz-user-info h6 { font-weight: 700; color: var(--tz-black); margin-bottom: 0.25rem; }
   .tz-user-info small { color: var(--tz-mute); font-size: 0.8rem; }
 
@@ -272,10 +378,54 @@ include ROOT_PATH . '/includes/header.php';
         <div class="tz-sidebar">
           <div class="tz-user-info">
             <div class="tz-avatar">
-              <?= mb_substr($kh['HoTen'], 0, 1, 'UTF-8') ?>
-            </div>
+    <?php if (!empty($kh['Avatar'])): ?>
+        <img
+            id="avatarPreview"
+            src="<?= url('assets/images/avatar/' . rawurlencode(basename($kh['Avatar']))) ?>"
+            alt="Ảnh đại diện"
+        >
+    <?php else: ?>
+        <img
+            id="avatarPreview"
+            src=""
+            alt="Ảnh đại diện"
+            style="display:none;"
+        >
+
+        <span id="avatarInitial">
+            <?= e(mb_substr($kh['HoTen'], 0, 1, 'UTF-8')) ?>
+        </span>
+    <?php endif; ?>
+</div>
+
+
             <h6><?= e($kh['HoTen']) ?></h6>
             <small><i class="bi bi-envelope me-1"></i><?= e($kh['Email']) ?></small>
+            <form method="post"
+      enctype="multipart/form-data"
+      class="tz-avatar-upload">
+
+    <?= csrf_field() ?>
+
+    <input type="hidden" name="action" value="avatar">
+
+    <input
+        type="file"
+        name="avatar"
+        id="avatarInput"
+        class="form-control form-control-sm"
+        accept="image/jpeg,image/png,image/webp"
+        required
+    >
+
+    <button type="submit"
+            class="btn tz-btn-primary btn-sm mt-2">
+        <i class="bi bi-camera me-1"></i>
+        Cập nhật ảnh
+    </button>
+
+    
+</form>
           </div>
           <ul class="nav flex-column">
             <li class="nav-item">
@@ -393,16 +543,75 @@ include ROOT_PATH . '/includes/header.php';
         ?>
           <!-- CHI TIẾT ĐƠN HÀNG -->
           <?php if (get('moi')): ?>
-            <div class="tz-alert tz-alert-success">
-              <i class="bi bi-check-circle-fill fs-4"></i>
-              <div>
-                <strong>Đặt hàng thành công!</strong> Mã đơn <strong class="text-tz-sea"><?= e($o['MaDonHangCode']) ?></strong>. Chúng tôi sẽ sớm liên hệ xác nhận.
-                <?php if ($pay['PhuongThuc'] === 'CHUYEN_KHOAN'): ?>
-                  <div class="mt-2 pt-2 border-top">Vui lòng chuyển khoản <strong><?= money($o['TongThanhToan']) ?></strong> tới <strong><?= e(BANK_INFO) ?></strong>, nội dung: <strong><?= e($o['MaDonHangCode']) ?></strong>.</div>
-                <?php endif; ?>
-              </div>
-            </div>
-          <?php endif; ?>
+    <div class="tz-alert tz-alert-success">
+        <i class="bi bi-check-circle-fill fs-4"></i>
+
+        <div class="w-100">
+            <strong>Đặt hàng thành công!</strong>
+            Mã đơn
+            <strong class="text-tz-sea">
+                <?= e($o['MaDonHangCode']) ?>
+            </strong>.
+            Chúng tôi sẽ sớm liên hệ xác nhận.
+
+            <?php if (
+                $pay['PhuongThuc'] === 'CHUYEN_KHOAN'
+                && $pay['TrangThai'] === 'CHO_THANH_TOAN'
+            ): ?>
+
+                <div class="mt-3 pt-3 border-top">
+                    <h6 class="fw-bold text-tz-black mb-3">
+                        <i class="bi bi-qr-code text-tz-sea me-1"></i>
+                        Quét mã QR để thanh toán
+                    </h6>
+
+                    <div class="text-center">
+                        <img
+                            src="<?= url('assets/images/qr-thanh-toan.png') ?>"
+                            alt="QR thanh toán TechZone"
+                            style="width:250px; max-width:100%; border:1px solid #E5E9F0; border-radius:12px; padding:8px; background:white;"
+                        >
+                    </div>
+
+                    <div class="mt-3 p-3 rounded-3 bg-white border">
+                        <div class="mb-2">
+                            <strong>Ngân hàng:</strong>
+                            <?= e(BANK_INFO) ?>
+                        </div>
+
+                        <div class="mb-2">
+                            <strong>Số tiền:</strong>
+                            <span class="text-danger fw-bold">
+                                <?= money($o['TongThanhToan']) ?>
+                            </span>
+                        </div>
+
+                        <div>
+                            <strong>Nội dung chuyển khoản:</strong>
+                            <span class="text-tz-sea fw-bold">
+                                <?= e($o['MaDonHangCode']) ?>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="small text-muted mt-2">
+                        Vui lòng chuyển khoản đúng số tiền và nội dung
+                        để hệ thống có thể đối chiếu thanh toán.
+                    </div>
+                </div>
+
+            <?php elseif ($pay['TrangThai'] === 'THANH_CONG'): ?>
+
+                <div class="mt-3 pt-3 border-top text-success">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    <strong>Đơn hàng đã được thanh toán.</strong>
+                    Bạn không cần chuyển khoản nữa.
+                </div>
+
+            <?php endif; ?>
+        </div>
+    </div>
+<?php endif; ?>
 
           <div class="tz-card">
             <div class="tz-card-header">
@@ -428,12 +637,58 @@ include ROOT_PATH . '/includes/header.php';
                   </div>
                 </div>
                 <div class="col-md-6">
-                  <div class="p-3 rounded-3 bg-tz-paper border">
-                    <div class="text-muted mb-1" style="font-size: 0.85rem;"><i class="bi bi-wallet2 me-1"></i>Thanh toán</div>
-                    <div class="fw-semibold"><?= e(PAY_METHOD[$pay['PhuongThuc']]) ?></div>
-                    <div class="small text-muted mt-1">Trạng thái: <?= badge($pay['TrangThai'], PAY_STATUS) ?></div>
-                  </div>
+    <div class="p-3 rounded-3 bg-tz-paper border">
+        <div class="text-muted mb-1" style="font-size: 0.85rem;">
+            <i class="bi bi-wallet2 me-1"></i>Thanh toán
+        </div>
+
+        <div class="fw-semibold">
+            <?= e(PAY_METHOD[$pay['PhuongThuc']]) ?>
+        </div>
+
+        <div class="small text-muted mt-1">
+            Trạng thái: <?= badge($pay['TrangThai'], PAY_STATUS) ?>
+        </div>
+
+        
+    </div>
+    
+</div>
+<?php if (
+    $pay['PhuongThuc'] === 'CHUYEN_KHOAN'
+    && $pay['TrangThai'] === 'CHO_THANH_TOAN'
+): ?>
+            <hr>
+
+            <div class="text-center">
+                <div class="fw-bold mb-2">
+                    <i class="bi bi-qr-code text-tz-sea"></i>
+                    Quét mã QR thanh toán
                 </div>
+
+                <img
+                    src="<?= url('assets/images/qr-thanh-toan.png.jpg') ?>"
+                    alt="QR thanh toán"
+                    style="width: 220px; max-width: 100%; background: white; padding: 8px; border: 1px solid #E5E9F0; border-radius: 10px;"
+                >
+            </div>
+
+            <div class="small mt-3">
+                <div class="mb-1">
+                    <strong>Số tiền:</strong>
+                    <span class="text-danger fw-bold">
+                        <?= money($o['TongThanhToan']) ?>
+                    </span>
+                </div>
+
+                <div>
+                    <strong>Nội dung:</strong>
+                    <span class="text-tz-sea fw-bold">
+                        <?= e($o['MaDonHangCode']) ?>
+                    </span>
+                </div>
+            </div>
+        <?php endif; ?>
               </div>
             </div>
           </div>
@@ -486,49 +741,197 @@ include ROOT_PATH . '/includes/header.php';
           </div>
 
           <!-- Actions -->
-          <div class="d-flex gap-2 flex-wrap">
-            <a class="btn tz-btn-outline" href="?tab=donhang"><i class="bi bi-arrow-left me-1"></i> Tất cả đơn hàng</a>
-            
-            <?php if ($o['TrangThai'] === 'DANG_GIAO'): ?>
-              <form method="post" data-confirm="Bạn xác nhận đã nhận đầy đủ sản phẩm?" class="m-0">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="confirm_received">
-                <input type="hidden" name="id" value="<?= $oid ?>">
-                <button class="btn btn-success" style="border-radius: 8px; font-weight: 600;">
-                  <i class="bi bi-check-circle me-1"></i> Xác nhận đã nhận hàng
-                </button>
-              </form>
-            <?php endif; ?>
+        <!-- Actions -->
+<div class="d-flex gap-2 flex-wrap">
 
-            <?php if ($o['TrangThai'] === 'CHO_XAC_NHAN'): ?>
-              <form method="post" data-confirm="Bạn chắc chắn muốn hủy đơn hàng này?" class="m-0">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="cancel">
-                <input type="hidden" name="id" value="<?= $oid ?>">
-                <button class="btn btn-outline-danger" style="border-radius: 8px; font-weight: 600;">
-                  <i class="bi bi-x-circle me-1"></i> Hủy đơn hàng
-                </button>
-              </form>
-            <?php endif; ?>
-          </div>
+    <a class="btn tz-btn-outline" href="?tab=donhang">
+        <i class="bi bi-arrow-left me-1"></i>
+        Tất cả đơn hàng
+    </a>
 
-        <?php else: 
-          $orders = DonHang::byCustomer($khId); 
-        ?>
+    <!-- Xác nhận đã nhận hàng -->
+    <?php if ($o['TrangThai'] === 'DANG_GIAO'): ?>
+        <form method="post"
+              data-confirm="Bạn xác nhận đã nhận đầy đủ sản phẩm?"
+              class="m-0">
+
+            <?= csrf_field() ?>
+
+            <input type="hidden" name="action" value="confirm_received">
+            <input type="hidden" name="id" value="<?= $oid ?>">
+
+            <button type="submit" class="btn btn-success"
+                    style="border-radius: 8px; font-weight: 600;">
+                <i class="bi bi-check-circle me-1"></i>
+                Xác nhận đã nhận hàng
+            </button>
+        </form>
+    <?php endif; ?>
+
+
+    <?php if (in_array($o['TrangThai'], ['CHO_XAC_NHAN', 'DA_XAC_NHAN'], true)): ?>
+        <form method="post"
+              data-confirm="Bạn chắc chắn muốn hủy đơn hàng này?"
+              class="m-0">
+
+            <?= csrf_field() ?>
+
+            <input type="hidden" name="action" value="cancel">
+            <input type="hidden" name="id" value="<?= $oid ?>">
+
+            <button type="submit" class="btn btn-outline-danger"
+                    style="border-radius: 8px; font-weight: 600;">
+                <i class="bi bi-x-circle me-1"></i>
+                Hủy đơn hàng
+            </button>
+        </form>
+    <?php endif; ?>
+
+</div>
+
+<?php else:
+    $q = trim((string)get('q'));
+    $statusFilter = trim((string)get('status'));
+    $fromDate = trim((string)get('from_date'));
+    $toDate = trim((string)get('to_date'));
+
+    $orders = DonHang::byCustomer(
+        $khId,
+        $q,
+        $statusFilter,
+        $fromDate,
+        $toDate
+    );
+?>
           <!-- DANH SÁCH ĐƠN HÀNG -->
           <div class="tz-card">
             <div class="tz-card-header">
               <h2><i class="bi bi-box-seam text-tz-sea"></i> Đơn hàng của tôi</h2>
               <span class="text-muted small"><?= count($orders) ?> đơn hàng</span>
             </div>
-            
+            <!-- TÌM KIẾM VÀ LỌC ĐƠN HÀNG -->
+<div class="p-3 border-bottom">
+    <form method="get" action="<?= url('pages/taikhoan.php') ?>">
+
+        <input type="hidden" name="tab" value="donhang">
+
+        <div class="row g-3">
+
+            <!-- Tìm theo tên sản phẩm -->
+            <div class="col-md-12">
+                <label class="form-label">Tên sản phẩm</label>
+
+                <input
+                    type="text"
+                    name="q"
+                    class="form-control"
+                    placeholder="Nhập tên sản phẩm cần tìm..."
+                    value="<?= e($q) ?>"
+                >
+            </div>
+
+            <!-- Lọc trạng thái -->
+            <div class="col-md-4">
+                <label class="form-label">Trạng thái đơn hàng</label>
+
+                <select name="status" class="form-select">
+                    <option value="">Tất cả trạng thái</option>
+
+                    <option value="CHO_XAC_NHAN"
+                        <?= $statusFilter === 'CHO_XAC_NHAN' ? 'selected' : '' ?>>
+                        Chờ xác nhận
+                    </option>
+
+                    <option value="DA_XAC_NHAN"
+                        <?= $statusFilter === 'DA_XAC_NHAN' ? 'selected' : '' ?>>
+                        Đã xác nhận
+                    </option>
+
+                    <option value="DANG_GIAO"
+                        <?= $statusFilter === 'DANG_GIAO' ? 'selected' : '' ?>>
+                        Đang giao
+                    </option>
+
+                    <option value="DA_GIAO"
+                        <?= $statusFilter === 'DA_GIAO' ? 'selected' : '' ?>>
+                        Đã giao
+                    </option>
+
+                    <option value="DA_HUY"
+                        <?= $statusFilter === 'DA_HUY' ? 'selected' : '' ?>>
+                        Đã hủy
+                    </option>
+
+                    <option value="TRA_HANG"
+                        <?= $statusFilter === 'TRA_HANG' ? 'selected' : '' ?>>
+                        Trả hàng
+                    </option>
+                </select>
+            </div>
+
+            <!-- Từ ngày -->
+            <div class="col-md-4">
+                <label class="form-label">Từ ngày</label>
+
+                <input
+                    type="date"
+                    name="from_date"
+                    class="form-control"
+                    value="<?= e($fromDate) ?>"
+                >
+            </div>
+
+            <!-- Đến ngày -->
+            <div class="col-md-4">
+                <label class="form-label">Đến ngày</label>
+
+                <input
+                    type="date"
+                    name="to_date"
+                    class="form-control"
+                    value="<?= e($toDate) ?>"
+                >
+            </div>
+
+            <!-- Nút tìm kiếm -->
+            <div class="col-12 d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn tz-btn-primary">
+                    <i class="bi bi-search me-1"></i>
+                    Tìm kiếm
+                </button>
+
+                <a href="?tab=donhang" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                    Xóa bộ lọc
+                </a>
+            </div>
+
+        </div>
+    </form>
+</div>
             <?php if (!$orders): ?>
               <div class="tz-card-body text-center py-5">
                 <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px; border-radius: 50%; background: var(--tz-sea-soft); color: var(--tz-sea);">
                   <i class="bi bi-inbox" style="font-size: 2rem;"></i>
                 </div>
-                <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
-                <p class="text-muted">Hãy khám phá các sản phẩm mới nhất của chúng tôi.</p>
+                <?php if ($q !== ''): ?>
+    <h5 class="fw-bold">Không tìm thấy đơn hàng</h5>
+    <p class="text-muted">
+        Không có đơn hàng nào chứa sản phẩm
+        "<strong><?= e($q) ?></strong>".
+    </p>
+    <a href="?tab=donhang" class="btn tz-btn-outline mt-2">
+        Xem tất cả đơn hàng
+    </a>
+<?php else: ?>
+    <h5 class="fw-bold">Bạn chưa có đơn hàng nào</h5>
+    <p class="text-muted">
+        Hãy khám phá các sản phẩm mới nhất của chúng tôi.
+    </p>
+    <a href="<?= url('pages/sanpham.php') ?>" class="tz-btn-primary mt-2">
+        <i class="bi bi-bag me-1"></i> Mua sắm ngay
+    </a>
+<?php endif; ?>
                 <a href="<?= url('pages/sanpham.php') ?>" class="tz-btn-primary mt-2"><i class="bi bi-bag me-1"></i> Mua sắm ngay</a>
               </div>
             <?php else: ?>
@@ -547,9 +950,24 @@ include ROOT_PATH . '/includes/header.php';
                   <tbody>
                     <?php foreach ($orders as $d): ?>
                       <tr>
-                        <td><b class="text-tz-black"><?= e($d['MaDonHangCode']) ?></b></td>
+                        <td>
+    <b class="text-tz-black">
+        <?= e($d['MaDonHangCode']) ?>
+    </b>
+
+    <?php if (!empty($d['TenSanPham'])): ?>
+        <div class="small text-muted mt-1">
+            <?php foreach (explode('|||', $d['TenSanPham']) as $tenSP): ?>
+                <div>
+                    <i class="bi bi-box-seam me-1"></i>
+                    <?= e($tenSP) ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</td>
                         <td class="text-muted"><?= date('d/m/Y', strtotime($d['NgayDat'])) ?></td>
-                        <td class="text-center"><span class="badge bg-light text-dark border"><?= $d['SoSP'] ?> máy</span></td>
+                        <td class="text-center"><span class="badge bg-light text-dark border"><?= $d['SoSP'] ?></span></td>
                         <td class="text-end fw-bold"><?= money($d['TongThanhToan']) ?></td>
                         <td><?= badge($d['TrangThai']) ?></td>
                         <td class="text-end">
@@ -572,6 +990,61 @@ include ROOT_PATH . '/includes/header.php';
 </div>
 
 <script>
+  document.addEventListener('DOMContentLoaded', function () {
+
+    // Xác nhận hành động
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            if (!confirm(form.dataset.confirm)) {
+                e.preventDefault();
+            }
+        });
+    });
+
+    // Xem trước ảnh đại diện
+    const avatarInput = document.getElementById('avatarInput');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarInitial = document.getElementById('avatarInitial');
+
+    if (avatarInput) {
+        avatarInput.addEventListener('change', function () {
+            const file = this.files[0];
+
+            if (!file) return;
+
+            const allowedTypes = [
+                'image/jpeg',
+                'image/png',
+                'image/webp'
+            ];
+
+            if (!allowedTypes.includes(file.type)) {
+                alert('Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.');
+                this.value = '';
+                return;
+            }
+
+            if (file.size > 30 * 1024 * 1024) {
+                alert('Ảnh không được vượt quá 30 MB.');
+                this.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                avatarPreview.src = e.target.result;
+                avatarPreview.style.display = 'block';
+
+                if (avatarInitial) {
+                    avatarInitial.style.display = 'none';
+                }
+            };
+
+            reader.readAsDataURL(file);
+        });
+    }
+});
   document.addEventListener('DOMContentLoaded', function () {
     // Confirm action
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {

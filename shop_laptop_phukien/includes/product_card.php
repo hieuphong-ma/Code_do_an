@@ -2,6 +2,7 @@
 /** Thẻ sản phẩm dùng chung: product_card($row) */
 function product_card(array $p): void
 {
+  
     $stock = (int)($p['SoLuongTon'] ?? 0);
     $out = $stock < 1;
     $u = current_user();
@@ -39,14 +40,26 @@ function product_card(array $p): void
           <a href="<?= $link ?>" class="text-decoration-none"><?= e($p['TenSanPham']) ?></a>
         </h3>
 
+     
         <!-- Đánh giá -->
-        <?php if (!empty($p['SoDanhGia'])): ?>
-          <div class="pc-stars mb-2">
-            <i class="bi bi-star-fill text-warning"></i>
-            <span class="fw-bold text-dark"><?= number_format($p['Sao'], 1) ?></span>
-            <span class="text-muted small">(<?= $p['SoDanhGia'] ?>)</span>
-          </div>
-        <?php endif; ?>
+        <div class="pc-stars mb-2">
+            <?php
+            $soDanhGia = (int)($p['SoDanhGia'] ?? 0);
+            $sao = (float)($p['Sao'] ?? 0);
+            ?>
+
+            <?php if ($soDanhGia > 0): ?>
+                <i class="bi bi-star-fill text-warning"></i>
+                <span class="fw-bold text-dark">
+                    <?= number_format($sao, 1) ?>
+                </span>
+                <span class="text-muted small">
+                    (<?= $soDanhGia ?> đánh giá)
+                </span>
+            <?php else: ?>
+                <span class="text-muted small">Chưa có đánh giá</span>
+            <?php endif; ?>
+        </div>
 
         <!-- Tình trạng kho -->
         <div class="pc-stock mb-2">

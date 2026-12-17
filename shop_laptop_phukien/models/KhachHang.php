@@ -9,7 +9,12 @@ class KhachHang
         $pdo->prepare('INSERT INTO GioHang (MaKhachHang) VALUES (?)')->execute([$id]);
         return $id;
     }
-
+    public static function updateAvatar(int $id, string $avatar): void
+{
+    db()->prepare(
+        'UPDATE KhachHang SET Avatar = ? WHERE MaKhachHang = ?'
+    )->execute([$avatar, $id]);
+}
     public static function byAccount(int $accountId): ?array
     {
         $s = db()->prepare('SELECT * FROM KhachHang WHERE MaTaiKhoan = ?');

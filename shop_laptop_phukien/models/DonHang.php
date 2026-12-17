@@ -180,14 +180,98 @@ if (in_array($new, ['DA_HUY', 'TRA_HANG'], true)) {
         return $s->fetchAll();
     }
 
-    public static function byCustomer(int $khId): array
-    {
-        $s = db()->prepare('SELECT d.*, (SELECT SUM(SoLuong) FROM ChiTietDonHang c WHERE c.MaDonHang = d.MaDonHang) AS SoSP
-                            FROM DonHang d WHERE d.MaKhachHang = ? ORDER BY d.NgayDat DESC');
-        $s->execute([$khId]);
-        return $s->fetchAll();
+    public static function byCustomer(
+    int $khId,
+    string $keyword = '',
+    string $status = '',
+    string $fromDate = '',
+    string $toDate = ''
+): array {
+    $sql = "
+        SELECT
+            d.*,
+            COALESCE(ct.SoSP, 0) AS SoSP,
+            (
+                SELECT GROUP_CONCAT(
+                    DISTINCT c2.TenSanPhamLucDat
+                    SEPARATOR '|||'
+                )
+                FROM ChiTietDonHang c2
+                WHERE c2.MaDonHang = d.MaDonHang
+            ) AS TenSanPham
+
+        FROM DonHang d
+
+        LEFT JOIN (
+            SELECT MaDonHang, SUM(SoLuong) AS SoSP
+            FROM ChiTietDonHang
+            GROUP BY MaDonHang
+        ) ct ON ct.MaDonHang = d.MaDonHang
+
+        WHERE d.MaKhachHang = ?
+    ";
+
+    $params = [$khId];
+
+    // Tìm theo tên sản phẩm
+    if ($keyword !== '') {
+        $sql .= "
+            AND EXISTS (
+                SELECT 1
+                FROM ChiTietDonHang c
+                WHERE c.MaDonHang = d.MaDonHang
+                  AND c.TenSanPhamLucDat LIKE ?
+            )
+        ";
+
+        $params[] = '%' . $keyword . '%';
     }
 
+    // Lọc theo trạng thái
+    $allowedStatuses = [
+        'CHO_XAC_NHAN',
+        'DA_XAC_NHAN',
+        'DANG_GIAO',
+        'DA_GIAO',
+        'DA_HUY',
+        'TRA_HANG'
+    ];
+
+    if (in_array($status, $allowedStatuses, true)) {
+        $sql .= " AND d.TrangThai = ?";
+        $params[] = $status;
+    }
+
+    // Kiểm tra ngày hợp lệ theo định dạng YYYY-MM-DD
+    $isValidDate = static function ($date): bool {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
+            return false;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $date));
+
+        return checkdate($month, $day, $year);
+    };
+
+    // Lọc từ ngày
+    if ($fromDate !== '' && $isValidDate($fromDate)) {
+        $sql .= " AND d.NgayDat >= ?";
+        $params[] = $fromDate . ' 00:00:00';
+    }
+
+    // Lọc đến hết ngày
+    if ($toDate !== '' && $isValidDate($toDate)) {
+        $sql .= " AND d.NgayDat < DATE_ADD(?, INTERVAL 1 DAY)";
+        $params[] = $toDate;
+    }
+
+    $sql .= " ORDER BY d.NgayDat DESC";
+
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
     public static function list(array $f = [], int $page = 1, int $per = 15): array
     {
         $w = ['1=1']; $p = [];

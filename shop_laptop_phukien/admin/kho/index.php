@@ -8,7 +8,24 @@ if (is_post()) {
     $id = (int)post('id');
     try {
         switch (post('action')) {
-            case 'confirm_import': Kho::confirmImport($id); flash('success', 'Đã xác nhận nhập kho, tồn kho đã được cộng.'); break;
+            case 'confirm_import':
+    // Chỉ quản trị viên mới được xác nhận phiếu nhập
+    if (!is_admin()) {
+        throw new RuntimeException('Bạn không có quyền xác nhận phiếu nhập kho.');
+    }
+
+    // Lấy mã nhân viên xác nhận
+    $nvId = (int)(current_user()['nv_id'] ?? 0);
+
+    if ($nvId <= 0) {
+        throw new RuntimeException('Không xác định được nhân viên xác nhận.');
+    }
+
+    // Xác nhận phiếu nhập và cập nhật tồn kho
+    Kho::confirmImport($id, $nvId);
+
+    flash('success', 'Đã xác nhận nhập kho, tồn kho đã được cộng.');
+    break;
             case 'cancel_import':  Kho::cancelImport($id);  flash('success', 'Đã hủy phiếu nhập.'); break;
             case 'confirm_export': Kho::confirmExport($id); flash('success', 'Đã xác nhận xuất kho, tồn kho đã được trừ.'); break;
             case 'cancel_export':  Kho::cancelExport($id);  flash('success', 'Đã hủy phiếu xuất.'); break;
@@ -144,9 +161,29 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
     <?php foreach ($list as $p): [$l, $c] = $stBadge[$p['TrangThai']]; ?><tr><td class="fw-semibold"><a data-bs-toggle="collapse" href="#pn<?= $p['MaPhieuNhap'] ?>"><?= e($p['MaPhieuNhapCode']) ?></a></td>
       <td><?= date('d/m/Y H:i', strtotime($p['NgayNhap'])) ?></td><td><?= e($p['TenNhaCungCap']) ?></td><td><?= e($p['TenNhanVien']) ?></td><td><?= money($p['TongTienNhap']) ?></td>
       <td><span class="badge text-bg-<?= $c ?>"><?= $l ?></span></td>
-      <td class="text-end text-nowrap"><?php if ($p['TrangThai'] === 'TAO_MOI'): ?>
-        <form method="post" class="d-inline" data-confirm="Xác nhận nhập kho? Tồn kho sẽ được cộng."><?= csrf_field() ?><input type="hidden" name="action" value="confirm_import"><input type="hidden" name="id" value="<?= $p['MaPhieuNhap'] ?>"><button class="btn btn-sm btn-success">Xác nhận</button></form>
-        <form method="post" class="d-inline" data-confirm="Hủy phiếu nhập này?"><?= csrf_field() ?><input type="hidden" name="action" value="cancel_import"><input type="hidden" name="id" value="<?= $p['MaPhieuNhap'] ?>"><button class="btn btn-sm btn-outline-danger">Hủy</button></form><?php endif; ?></td></tr>
+      <td class="text-end text-nowrap">
+    <?php if ($p['TrangThai'] === 'TAO_MOI'): ?>
+
+        <?php if (is_admin()): ?>
+            <form method="post" class="d-inline"
+                  data-confirm="Xác nhận nhập kho? Tồn kho sẽ được cộng.">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="confirm_import">
+                <input type="hidden" name="id" value="<?= (int)$p['MaPhieuNhap'] ?>">
+                <button class="btn btn-sm btn-success">Xác nhận</button>
+            </form>
+        <?php endif; ?>
+
+        <form method="post" class="d-inline"
+              data-confirm="Hủy phiếu nhập này?">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="cancel_import">
+            <input type="hidden" name="id" value="<?= (int)$p['MaPhieuNhap'] ?>">
+            <button class="btn btn-sm btn-outline-danger">Hủy</button>
+        </form>
+
+    <?php endif; ?>
+</td></tr>
       
 <tr class="collapse" id="pn<?= $p['MaPhieuNhap'] ?>">
     <td colspan="7" class="bg-light small">
@@ -173,9 +210,25 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
             </div>
         <?php endforeach; ?>
 
-        <?php if ($p['GhiChu']): ?>
-            <em>Ghi chú: <?= e($p['GhiChu']) ?></em>
-        <?php endif; ?>
+        <div class="mt-2">
+    <strong>Người lập phiếu:</strong>
+    <?= e($p['TenNhanVien'] ?? 'Không xác định') ?>
+</div>
+
+<div class="mt-1">
+    <strong>Người xác nhận:</strong>
+    <?php if (!empty($p['MaNhanVienXacNhan'])): ?>
+        <?= e($p['TenNhanVienXacNhan'] ?? 'Không xác định') ?>
+    <?php else: ?>
+        <span class="text-muted">Chưa xác nhận</span>
+    <?php endif; ?>
+</div>
+
+<?php if ($p['GhiChu']): ?>
+    <div class="mt-1">
+        <em>Ghi chú: <?= e($p['GhiChu']) ?></em>
+    </div>
+<?php endif; ?>
     </td>
 </tr>
 

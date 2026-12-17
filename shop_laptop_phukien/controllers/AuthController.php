@@ -57,7 +57,6 @@ class AuthController
         if ($tk['TrangThai'] !== 'HOAT_DONG') return 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ cửa hàng.';
         unset($_SESSION['fail_login'], $_SESSION['block_login']);
         self::startSession($tk);
-        flash('success', 'Xin chào ' . $_SESSION['user']['name'] . '!');
         redirect(safe_next($_GET['next'] ?? null) ?? (is_staff() ? 'admin/index.php' : 'index.php'));
         return null;
     }
@@ -99,7 +98,7 @@ class AuthController
         }
         session_destroy();
         session_start();
-        flash('success', 'Bạn đã đăng xuất.');
+        
         redirect('index.php');
     }
 

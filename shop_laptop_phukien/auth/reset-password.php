@@ -11,7 +11,7 @@ include ROOT_PATH . '/includes/header.php';
 ?>
 <div class="container"><div class="auth-card box">
   <h1 class="h4 mb-3">Đặt mật khẩu mới</h1>
-  <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+  <?php if ($error): ?><?php endif; ?>
   <form method="post">
     <?= csrf_field() ?>
     <div class="mb-3"><label class="form-label">Mật khẩu mới</label><input class="form-control" type="password" name="password" minlength="8" required></div>

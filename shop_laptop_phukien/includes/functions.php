@@ -29,7 +29,7 @@ function flash(?string $type = null, ?string $msg = null)
 function render_flash(): void
 {
     foreach (flash() as [$type, $msg]) {
-        echo '<div class="alert alert-' . e($type) . ' alert-dismissible fade show" role="alert">'
+        echo ''
            . e($msg) . '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>';
     }
 }
@@ -163,7 +163,9 @@ function get(string $k, $d = '') { return is_string($_GET[$k] ?? null) ? trim($_
 /* ---------- Hình ảnh ---------- */
 function product_image(?string $file): string
 {
-    return $file ? url('assets/uploads/' . $file) : url('assets/images/no-image.svg');
+    return $file
+        ? url('assets/images/sanpham/' . basename($file))
+        : url('assets/images/no-image.svg');
 }
 
 function upload_image(array $f, ?string $old = null): ?string
@@ -183,9 +185,18 @@ function upload_image(array $f, ?string $old = null): ?string
     return $name;   // ảnh cũ do nơi gọi xóa SAU khi lưu DB thành công (xem delete_image)
 }
 
-function delete_image(?string $file): void
+function delete_image(?string $name): void
 {
-    if ($file && basename($file) === $file && is_file(UPLOAD_PATH . $file)) @unlink(UPLOAD_PATH . $file);
+    if (!$name) return;
+
+    // Chỉ cho phép tên file, không cho phép đường dẫn tùy ý
+    $name = basename($name);
+
+    $path = UPLOAD_PATH . $name;
+
+    if (is_file($path)) {
+        @unlink($path);
+    }
 }
 
 /* ---------- Trạng thái ---------- */

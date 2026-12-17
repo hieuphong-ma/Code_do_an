@@ -20,12 +20,24 @@ class Kho
 
     /* ---------- Phiếu nhập ---------- */
     public static function importList(): array
-    {
-        return db()->query('SELECT p.*, n.TenNhaCungCap, nv.HoTen AS TenNhanVien FROM PhieuNhap p
-            JOIN NhaCungCap n ON n.MaNhaCungCap = p.MaNhaCungCap JOIN NhanVien nv ON nv.MaNhanVien = p.MaNhanVien
-            ORDER BY p.NgayNhap DESC LIMIT 100')->fetchAll();
-    }
-
+{
+    return db()->query(
+        'SELECT
+            p.*,
+            n.TenNhaCungCap,
+            nv.HoTen AS TenNhanVien,
+            nv2.HoTen AS TenNhanVienXacNhan
+         FROM PhieuNhap p
+         JOIN NhaCungCap n
+            ON n.MaNhaCungCap = p.MaNhaCungCap
+         JOIN NhanVien nv
+            ON nv.MaNhanVien = p.MaNhanVien
+         LEFT JOIN NhanVien nv2
+            ON nv2.MaNhanVien = p.MaNhanVienXacNhan
+         ORDER BY p.NgayNhap DESC
+         LIMIT 100'
+    )->fetchAll();
+}
     
 public static function importItems(int $id): array
 {
@@ -107,15 +119,22 @@ public static function createImport(int $supplierId, int $nvId, array $lines, ?s
 
     /** Xác nhận nhập: cộng tồn kho, cập nhật giá nhập mới nhất */
     
-public static function confirmImport(int $id): void
+/** Xác nhận nhập: cộng tồn kho, cập nhật giá và lưu người xác nhận */
+public static function confirmImport(int $id, int $nvId): void
 {
+    if ($nvId <= 0) {
+        throw new RuntimeException('Không xác định được nhân viên xác nhận.');
+    }
+
     $pdo = db();
     $pdo->beginTransaction();
 
     try {
         $s = $pdo->prepare(
-            'SELECT TrangThai FROM PhieuNhap
-             WHERE MaPhieuNhap = ? FOR UPDATE'
+            'SELECT TrangThai
+             FROM PhieuNhap
+             WHERE MaPhieuNhap = ?
+             FOR UPDATE'
         );
 
         $s->execute([$id]);
@@ -144,17 +163,21 @@ public static function confirmImport(int $id): void
             ]);
         }
 
-        // Cập nhật trạng thái phiếu nhập
+        // Cập nhật trạng thái và người xác nhận
         $pdo->prepare(
             "UPDATE PhieuNhap
-             SET TrangThai = 'DA_XAC_NHAN'
+             SET TrangThai = 'DA_XAC_NHAN',
+                 MaNhanVienXacNhan = ?
              WHERE MaPhieuNhap = ?"
-        )->execute([$id]);
+        )->execute([$nvId, $id]);
 
         $pdo->commit();
 
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
         throw $e;
     }
 }

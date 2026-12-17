@@ -43,7 +43,7 @@ include ROOT_PATH . '/includes/header.php';
 
             <!-- SLIDE 1 -->
             <div class="tz-hero-slide active">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAVf8RXwFkafSUnN7UKlmlvPFNEKSzfrJouhuuYwaYdCdqqCKawhAfmPUjzkytc-V0A8TBPKyGe7KD988pfxx-PqpjjKMROtVsQ9BmXxzuhXHIQ3Xqni3G8eOzkfxEXGrt7WiRgKm7mT4rRT80dpE0m4wAZo-TpVkZFUNI6aHQq2wch0ol5m4-PLstc6y2B5BwqRuJZ8m1qS0r0602hnv2BlVCGePI0I75ymw2tyAlKffJnfauCSgMJaSeGrFI"
+                <img src="assets/images/banners/1.jpg"
                      alt="Laptop chính hãng">
 
                 <div class="tz-hero-overlay"></div>
@@ -69,12 +69,13 @@ include ROOT_PATH . '/includes/header.php';
 
             <!-- SLIDE 2 -->
             <div class="tz-hero-slide">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDCoR2spYTU_sYCzLTynqFI1jFLvU7dmiE_OgIRQjI6XNZOG4yTO17SmGaGyjFpY_R6NRMOjHwjeetBwSjW79dplGJLNTskbNTIVqtTnVvfX7alHw-ZZqskrd0Wi84fVQBUEDmHTmUYYxTVqNQRPQ8MKL9s64Sl1M1nPU1vDC26L89KuTseY5pSBe3pKT-TfvE5UzYVl6TuTtElZZJXgdVrTXFQJLxPQD1_LYdR6EqeHjDYg7zin3E77ahvQ"
+                <img src="assets/images/banners/2.jpg"
                      alt="Laptop gaming RTX 4060">
 
                 <div class="tz-hero-overlay"></div>
 
                 <div class="tz-hero-content">
+                    <p></p>
                     <span class="tz-hero-label">
                         Laptop Gaming · RTX 40 Series
                     </span>
@@ -95,7 +96,7 @@ include ROOT_PATH . '/includes/header.php';
 
             <!-- SLIDE 3 -->
             <div class="tz-hero-slide">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrD54Ujnjr9H3PQuP3xIIvjbnMJAFCHgUvedXKd7Vau-12oNp0hIMl2MtUnktP0yUzhOakGq4QqvOWEUfXL8sVY4CRCm9gFXx5yM1gbBLoAncXlvegN7CReTpYxNQEj2th4jik2XshDOJA4ysnq_DsIWPd0BkeGQ9OSzLse81Sc2tP8N0QtntlWa5brDAXewkeXtA1_RoPaSjwHflCk4HMF9KddK0zcD-XAUGl81ipEiimsLCjNiyBqx-dxRXg"
+                <img src="assets/images/banners/3.jpg"
                      alt="Bàn phím cơ và phụ kiện">
 
                 <div class="tz-hero-overlay"></div>
@@ -121,7 +122,7 @@ include ROOT_PATH . '/includes/header.php';
 
             <!-- SLIDE 4 -->
             <div class="tz-hero-slide">
-                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDfwbruT8FuJmtIwWWrJChGdrUEkwYPUuFz1nft09LlCwMb0P4Uz8Ppg8o06ETZPR2n21qT0LuQeofMcxlxglriN9dSSOhL9HRLBksVvlRqe5UB2FZDipRq6EJq7jQ2xCfHFJBrJNQMF928p1Km4R7YZEEQDBBhZu4b7VmIK320_bb2xODyqmkz2_zplyb93pCfpJe9UpJh_N0sYOD_Di401fmNS6NOLh3m1gSnuLG0ledJal1mBdNv1xWkVWS7"
+                <img src="assets/images/banners/4.jpg"
                      alt="Laptop đồ họa OLED">
 
                 <div class="tz-hero-overlay"></div>

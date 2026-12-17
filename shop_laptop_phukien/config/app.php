@@ -1,16 +1,21 @@
 <?php
-/** Cấu hình chung + khởi động ứng dụng. Mọi trang chỉ cần require file này. */
+
 date_default_timezone_set('Asia/Ho_Chi_Minh');
 mb_internal_encoding('UTF-8');
 
 define('APP_NAME', 'TechZone');
 define('BASE_URL', '/shop_laptop_phukien');      // đổi nếu bạn đặt tên thư mục khác trong htdocs
 define('ROOT_PATH', dirname(__DIR__));
-define('UPLOAD_PATH', ROOT_PATH . '/assets/uploads/');
+
+// Thư mục lưu ảnh sản phẩm
+define('UPLOAD_PATH', ROOT_PATH . '/assets/images/sanpham/');
+
+// Đường dẫn hiển thị ảnh sản phẩm trên website
+define('UPLOAD_URL', BASE_URL . '/assets/images/sanpham/');
 define('FREE_SHIP_FROM', 5000000);                // miễn phí vận chuyển từ mức này
 define('SHIP_FEE', 30000);
 define('PER_PAGE', 12);
-define('BANK_INFO', 'Vietcombank • STK 0123456789 • CTY TNHH TECHZONE');
+define('BANK_INFO', 'Ngân hàng: MB BANK | Số tài khoản: 0336822435 | Chủ tài khoản: NGUYEN TIEN DAT');
 define('SHOP_PHONE', '1900 6868');
 define('SHOP_EMAIL', 'cskh@techzone.vn');
 define('SHOP_ADDRESS', '144 Xuân Thủy, Cầu Giấy, Hà Nội');

@@ -283,14 +283,54 @@ public static function relatedByPrice(int $catId, int $exceptId, float $price, f
     return $s->fetchAll();
 }
 
-    public static function bestSellers(int $n = 4): array
-    {
-        $n = (int)$n;
-        return db()->query("SELECT s.*, d.TenDanhMuc, SUM(c.SoLuong) AS DaBan
-            FROM ChiTietDonHang c JOIN DonHang o ON o.MaDonHang = c.MaDonHang AND o.TrangThai NOT IN ('DA_HUY','TRA_HANG')
-            JOIN SanPham s ON s.MaSanPham = c.MaSanPham JOIN DanhMuc d ON d.MaDanhMuc = s.MaDanhMuc
-            WHERE s.TrangThai = 'HIEN' GROUP BY s.MaSanPham ORDER BY DaBan DESC LIMIT $n")->fetchAll();
-    }
+    
+public static function bestSellers(int $n = 4): array
+{
+    $n = max(1, (int)$n);
+
+    $sql = "
+        SELECT
+            s.*,
+            d.TenDanhMuc,
+            SUM(c.SoLuong) AS DaBan,
+
+            (
+                SELECT ROUND(AVG(g.SoSao), 1)
+                FROM DanhGia g
+                WHERE g.MaSanPham = s.MaSanPham
+                  AND g.TrangThai = 'DA_DUYET'
+            ) AS Sao,
+
+            (
+                SELECT COUNT(*)
+                FROM DanhGia g
+                WHERE g.MaSanPham = s.MaSanPham
+                  AND g.TrangThai = 'DA_DUYET'
+            ) AS SoDanhGia
+
+        FROM ChiTietDonHang c
+        JOIN DonHang o
+            ON o.MaDonHang = c.MaDonHang
+            AND o.TrangThai NOT IN ('DA_HUY', 'TRA_HANG')
+
+        JOIN SanPham s
+            ON s.MaSanPham = c.MaSanPham
+
+        JOIN DanhMuc d
+            ON d.MaDanhMuc = s.MaDanhMuc
+
+        WHERE s.TrangThai = 'HIEN'
+
+        GROUP BY s.MaSanPham
+
+        ORDER BY DaBan DESC
+
+        LIMIT $n
+    ";
+
+    return db()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+}
+
 
     public static function lowStock(int $n = 8): array
     {
@@ -300,12 +340,24 @@ public static function relatedByPrice(int $catId, int $exceptId, float $price, f
 
     /* ---------- Đánh giá ---------- */
     public static function reviews(int $id): array
-    {
-        $s = db()->prepare("SELECT g.*, k.HoTen FROM DanhGia g JOIN KhachHang k ON k.MaKhachHang = g.MaKhachHang
-                            WHERE g.MaSanPham = ? AND g.TrangThai = 'DA_DUYET' ORDER BY g.NgayDanhGia DESC");
-        $s->execute([$id]);
-        return $s->fetchAll();
-    }
+{
+    $s = db()->prepare("
+        SELECT
+            g.*,
+            k.HoTen,
+            k.Avatar
+        FROM DanhGia g
+        JOIN KhachHang k
+            ON k.MaKhachHang = g.MaKhachHang
+        WHERE g.MaSanPham = ?
+          AND g.TrangThai = 'DA_DUYET'
+        ORDER BY g.NgayDanhGia DESC
+    ");
+
+    $s->execute([$id]);
+
+    return $s->fetchAll();
+}
 
     /** Chỉ khách đã nhận hàng (đơn DA_GIAO) mới được đánh giá */
     public static function hasPurchased(int $khId, int $spId): bool

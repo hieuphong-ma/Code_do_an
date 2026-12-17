@@ -148,6 +148,24 @@ include ROOT_PATH . '/includes/header.php';
     .detail-section-title { font-size:19px; }
     .detail-spec-row { align-items:flex-start; }
 }
+.detail-review-avatar,
+.detail-review-avatar-placeholder {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.detail-review-avatar-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0866bd, #064b91);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+}
 </style>
 
 <div class="detail-page">
@@ -346,7 +364,23 @@ include ROOT_PATH . '/includes/header.php';
                 <?php foreach ($reviews as $r): ?>
                     <div class="detail-review-item">
                         <div class="d-flex align-items-center flex-wrap gap-2">
-                            <span class="detail-review-name"><i class="bi bi-person-circle text-primary me-1"></i><?= e($r['HoTen']) ?></span>
+                            <div class="d-flex align-items-center gap-2">
+    <?php if (!empty($r['Avatar'])): ?>
+        <img
+            src="<?= url('assets/images/avatar/' . rawurlencode(basename($r['Avatar']))) ?>"
+            alt="Avatar"
+            class="detail-review-avatar"
+        >
+    <?php else: ?>
+        <div class="detail-review-avatar-placeholder">
+            <?= e(mb_substr($r['HoTen'], 0, 1, 'UTF-8')) ?>
+        </div>
+    <?php endif; ?>
+
+    <span class="detail-review-name">
+        <?= e($r['HoTen']) ?>
+    </span>
+</div>
                             <span class="detail-stars small"><?= str_repeat('★', (int)$r['SoSao']) . str_repeat('☆', 5 - (int)$r['SoSao']) ?></span>
                             <span class="detail-review-date"><?= date('d/m/Y', strtotime($r['NgayDanhGia'])) ?></span>
                         </div>

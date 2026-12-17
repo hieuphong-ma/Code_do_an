@@ -21,15 +21,30 @@ class DonHangController
     }
 
     public static function customerCancel(array $user): void
-    {
-        if (!is_post() || post('action') !== 'cancel') return;
-        csrf_check();
-        try {
-            DonHang::updateStatus((int)post('id'), 'DA_HUY', null, 'Khách hàng hủy đơn', (int)$user['kh_id'], ['CHO_XAC_NHAN']);
-            flash('success', 'Đã hủy đơn hàng.');
-        } catch (RuntimeException $e) { flash('danger', $e->getMessage()); }
-        redirect('pages/taikhoan.php?tab=donhang&id=' . (int)post('id'));
+{
+    if (!is_post() || post('action') !== 'cancel') return;
+
+    csrf_check();
+
+    $id = (int)post('id');
+
+    try {
+        DonHang::updateStatus(
+            $id,
+            'DA_HUY',
+            null,
+            'Khách hàng hủy đơn',
+            (int)$user['kh_id'],
+            ['CHO_XAC_NHAN', 'DA_XAC_NHAN']
+        );
+
+        flash('success', 'Đã hủy đơn hàng.');
+    } catch (RuntimeException $e) {
+        flash('danger', $e->getMessage());
     }
+
+    redirect('pages/taikhoan.php?tab=donhang&id=' . $id);
+}
 
 /** Khách hàng xác nhận đã nhận hàng */
 public static function customerConfirmReceived(array $user): void
