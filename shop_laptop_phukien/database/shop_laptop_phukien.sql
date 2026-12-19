@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 19, 2026 lúc 03:20 AM
+-- Thời gian đã tạo: Th12 19, 2026 lúc 03:41 AM
 -- Phiên bản máy phục vụ: 10.11.19-MariaDB
 -- Phiên bản PHP: 8.3.37
 
@@ -42,6 +42,13 @@ CREATE TABLE `chitietdonhang` (
 -- Đang đổ dữ liệu cho bảng `chitietdonhang`
 --
 
+INSERT INTO `chitietdonhang` (`MaChiTietDonHang`, `MaDonHang`, `MaSanPham`, `TenSanPhamLucDat`, `MaSKULucDat`, `SoLuong`, `DonGia`) VALUES
+(8, 8, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
+(9, 9, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
+(10, 10, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
+(11, 11, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
+(12, 12, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
+(13, 13, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00);
 
 -- --------------------------------------------------------
 
@@ -87,7 +94,11 @@ CREATE TABLE `chitietphieunhap` (
 -- Đang đổ dữ liệu cho bảng `chitietphieunhap`
 --
 
---------------------------------------------------
+INSERT INTO `chitietphieunhap` (`MaChiTietPhieuNhap`, `MaPhieuNhap`, `MaSanPham`, `SoLuong`, `DonGiaNhap`, `DonGiaBan`) VALUES
+(17, 17, 62, 10, 500000.00, 700000.00),
+(18, 18, 62, 15, 300000.00, 600000.00);
+
+-- --------------------------------------------------------
 
 --
 -- Cấu trúc bảng cho bảng `chitietphieuxuat`
@@ -105,6 +116,12 @@ CREATE TABLE `chitietphieuxuat` (
 -- Đang đổ dữ liệu cho bảng `chitietphieuxuat`
 --
 
+INSERT INTO `chitietphieuxuat` (`MaChiTietPhieuXuat`, `MaPhieuXuat`, `MaSanPham`, `SoLuong`, `GhiChu`) VALUES
+(5, 5, 62, 1, 'Xuất theo đơn hàng DH261217013655718'),
+(6, 6, 62, 1, 'Xuất theo đơn hàng DH261217014342343'),
+(7, 7, 62, 1, 'Xuất theo đơn hàng DH261217022246283'),
+(8, 8, 62, 1, 'Xuất theo đơn hàng DH261217163726792'),
+(9, 9, 62, 1, NULL);
 
 -- --------------------------------------------------------
 
@@ -184,7 +201,15 @@ CREATE TABLE `donhang` (
 -- Đang đổ dữ liệu cho bảng `donhang`
 --
 
-----------------------------------------------------
+INSERT INTO `donhang` (`MaDonHang`, `MaKhachHang`, `MaNhanVien`, `MaDonHangCode`, `HoTenNguoiNhan`, `SoDienThoaiNhan`, `DiaChiGiaoHang`, `GhiChu`, `TongTienHang`, `GiamGia`, `PhiVanChuyen`, `TongThanhToan`, `TrangThai`, `NgayDat`, `NgayCapNhat`) VALUES
+(8, 4, 7, 'DH261217013655718', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_GIAO', '2026-12-17 01:36:55', '2026-12-17 01:42:55'),
+(9, 4, 8, 'DH261217014342343', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_XAC_NHAN', '2026-12-17 01:43:42', '2026-12-17 01:44:01'),
+(10, 4, 7, 'DH261217022246283', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_HUY', '2026-12-17 02:22:46', '2026-12-17 03:39:14'),
+(11, 4, 7, 'DH261217163726792', 'NTD', '0336822435', 'Tokyo, Japan', '3h cj', 600000.00, 0.00, 30000.00, 630000.00, 'DA_XAC_NHAN', '2026-12-17 16:37:26', '2026-12-19 08:26:40'),
+(12, 4, NULL, 'DH261219082614396', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_HUY', '2026-12-19 08:26:14', '2026-12-19 08:26:22'),
+(13, 4, NULL, 'DH261219082723250', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'CHO_XAC_NHAN', '2026-12-19 08:27:23', '2026-12-19 08:27:23');
+
+-- --------------------------------------------------------
 
 --
 -- Cấu trúc bảng cho bảng `giamgiasanpham`
@@ -283,6 +308,22 @@ CREATE TABLE `lichsudonhang` (
 -- Đang đổ dữ liệu cho bảng `lichsudonhang`
 --
 
+INSERT INTO `lichsudonhang` (`MaLichSu`, `MaDonHang`, `MaNhanVien`, `TrangThaiCu`, `TrangThaiMoi`, `GhiChu`, `ThoiGian`) VALUES
+(28, 8, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 01:36:55'),
+(29, 8, 7, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-17 01:42:16'),
+(30, 8, 7, 'DA_XAC_NHAN', 'DANG_GIAO', NULL, '2026-12-17 01:42:21'),
+(31, 8, NULL, 'DANG_GIAO', 'DA_GIAO', 'Khách hàng xác nhận đã nhận hàng', '2026-12-17 01:42:55'),
+(32, 9, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 01:43:42'),
+(33, 9, 8, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-17 01:44:01'),
+(34, 10, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 02:22:46'),
+(35, 10, 7, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-17 02:23:06'),
+(36, 10, NULL, 'DA_XAC_NHAN', 'DA_HUY', 'Khách hàng hủy đơn', '2026-12-17 03:39:14'),
+(37, 11, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 16:37:26'),
+(38, 12, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-19 08:26:14'),
+(39, 12, NULL, 'CHO_XAC_NHAN', 'DA_HUY', 'Khách hàng hủy đơn', '2026-12-19 08:26:22'),
+(40, 11, 7, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-19 08:26:40'),
+(41, 13, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-19 08:27:23');
+
 -- --------------------------------------------------------
 
 --
@@ -356,6 +397,9 @@ CREATE TABLE `phieunhap` (
 -- Đang đổ dữ liệu cho bảng `phieunhap`
 --
 
+INSERT INTO `phieunhap` (`MaPhieuNhap`, `MaNhaCungCap`, `MaNhanVien`, `MaPhieuNhapCode`, `NgayNhap`, `TongTienNhap`, `GhiChu`, `TrangThai`, `MaNhanVienXacNhan`) VALUES
+(17, 1, 8, 'PN261217012055475', '2026-12-17 01:20:55', 5000000.00, NULL, 'DA_XAC_NHAN', 7),
+(18, 1, 8, 'PN261217013208388', '2026-12-17 01:32:08', 4500000.00, NULL, 'DA_XAC_NHAN', 7);
 
 -- --------------------------------------------------------
 
@@ -377,6 +421,13 @@ CREATE TABLE `phieuxuat` (
 --
 -- Đang đổ dữ liệu cho bảng `phieuxuat`
 --
+
+INSERT INTO `phieuxuat` (`MaPhieuXuat`, `MaNhanVien`, `MaPhieuXuatCode`, `LoaiXuat`, `NgayXuat`, `LyDo`, `TrangThai`, `MaDonHang`) VALUES
+(5, 7, 'PX261217014216632', 'BAN_HANG', '2026-12-17 01:42:16', 'Xuất hàng cho đơn hàng DH261217013655718', 'DA_XAC_NHAN', 8),
+(6, 8, 'PX261217014401138', 'BAN_HANG', '2026-12-17 01:44:01', 'Xuất hàng cho đơn hàng DH261217014342343', 'DA_XAC_NHAN', 9),
+(7, 7, 'PX261217022306160', 'BAN_HANG', '2026-12-17 02:23:06', 'Xuất hàng cho đơn hàng DH261217022246283', 'DA_HUY', 10),
+(8, 7, 'PX261219082640368', 'BAN_HANG', '2026-12-19 08:26:40', 'Xuất hàng cho đơn hàng DH261217163726792', 'DA_XAC_NHAN', 11),
+(9, 7, 'PX261219084607227', 'DIEU_CHUYEN', '2026-12-19 08:46:07', 'tạo lại', 'DA_HUY', NULL);
 
 -- --------------------------------------------------------
 
