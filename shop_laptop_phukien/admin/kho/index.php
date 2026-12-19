@@ -155,7 +155,83 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
     ]) ?>
 </div>
 
-<?php elseif ($tab === 'nhap'): $list = Kho::importList(); ?>
+<<?php elseif ($tab === 'nhap'):
+    $list = Kho::importList();
+    $q = trim(get('q', ''));
+$status = get('status', '');
+
+$validStatuses = ['TAO_MOI', 'DA_XAC_NHAN', 'DA_HUY'];
+
+if (!in_array($status, $validStatuses, true)) {
+    $status = '';
+}
+
+// Lọc theo trạng thái
+if ($status !== '') {
+    $list = array_values(array_filter($list, function ($p) use ($status) {
+        return $p['TrangThai'] === $status;
+    }));
+}
+    // Lọc phiếu nhập theo tên sản phẩm
+    $itemsByPhieu = [];
+
+    if ($q !== '') {
+        foreach ($list as $p) {
+            $items = Kho::importItems($p['MaPhieuNhap']);
+            $itemsByPhieu[$p['MaPhieuNhap']] = $items;
+
+            foreach ($items as $item) {
+                if (mb_stripos($item['TenSanPham'], $q) !== false) {
+                    continue 2;
+                }
+            }
+
+            // Không có sản phẩm nào phù hợp
+            unset($itemsByPhieu[$p['MaPhieuNhap']]);
+        }
+
+        // Chỉ giữ các phiếu có sản phẩm phù hợp
+        $list = array_values(array_filter($list, function ($p) use ($itemsByPhieu, $q) {
+            foreach ($itemsByPhieu[$p['MaPhieuNhap']] ?? [] as $item) {
+                if (mb_stripos($item['TenSanPham'], $q) !== false) {
+                    return true;
+                }
+            }
+            return false;
+        }));
+    }
+?>
+<form method="get" class="card-box mb-3">
+    <input type="hidden" name="tab" value="nhap">
+
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Tên sản phẩm</label>
+            <input type="text"
+                   name="q"
+                   class="form-control"
+                   placeholder="Nhập tên sản phẩm..."
+                   value="<?= e($q) ?>">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Trạng thái phiếu nhập</label>
+            <select name="status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="TAO_MOI" <?= $status === 'TAO_MOI' ? 'selected' : '' ?>>Chờ xác nhận</option>
+                <option value="DA_XAC_NHAN" <?= $status === 'DA_XAC_NHAN' ? 'selected' : '' ?>>Đã xác nhận</option>
+                <option value="DA_HUY" <?= $status === 'DA_HUY' ? 'selected' : '' ?>>Đã hủy</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-brand">
+                <i class="bi bi-search"></i> Lọc
+            </button>
+            <a href="?tab=nhap" class="btn btn-outline-secondary">Xóa lọc</a>
+        </div>
+    </div>
+</form>
   <div class="d-flex justify-content-end mb-2"><a class="btn btn-brand btn-sm" href="nhap.php"><i class="bi bi-plus-lg"></i> Tạo phiếu nhập</a></div>
   <div class="card-box p-0"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Nhà cung cấp</th><th>Người lập</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
     <?php foreach ($list as $p): [$l, $c] = $stBadge[$p['TrangThai']]; ?><tr><td class="fw-semibold"><a data-bs-toggle="collapse" href="#pn<?= $p['MaPhieuNhap'] ?>"><?= e($p['MaPhieuNhapCode']) ?></a></td>
@@ -232,10 +308,97 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
     </td>
 </tr>
 
-    <?php endforeach; ?><?php if (!$list): ?><tr><td colspan="7" class="text-center text-muted py-4">Chưa có phiếu nhập.</td></tr><?php endif; ?>
+    <?php endforeach; ?><?php if (!$list): ?>
+<tr>
+    <td colspan="7" class="text-center text-muted py-4">
+        <?= $q !== '' ? 'Không tìm thấy phiếu nhập chứa sản phẩm "' . e($q) . '".' : 'Chưa có phiếu nhập.' ?>
+    </td>
+</tr>
+<?php endif; ?>
   </tbody></table></div></div>
 
-<?php elseif ($tab === 'xuat'): $list = Kho::exportList(); $types = ['BAN_HANG' => 'Bán tại quầy', 'DIEU_CHUYEN' => 'Điều chuyển', 'HU_HONG' => 'Hư hỏng', 'KHAC' => 'Khác']; ?>
+<?php elseif ($tab === 'xuat'):
+    $list = Kho::exportList();
+    $q = trim(get('q', ''));
+$status = get('status', '');
+
+$validStatuses = ['TAO_MOI', 'DA_XAC_NHAN', 'DA_HUY'];
+
+if (!in_array($status, $validStatuses, true)) {
+    $status = '';
+}
+
+// Lọc theo trạng thái
+if ($status !== '') {
+    $list = array_values(array_filter($list, function ($p) use ($status) {
+        return $p['TrangThai'] === $status;
+    }));
+}
+    $types = [
+        'BAN_HANG' => 'Bán tại quầy',
+        'DIEU_CHUYEN' => 'Điều chuyển',
+        'HU_HONG' => 'Hư hỏng',
+        'KHAC' => 'Khác'
+    ];
+
+    // Lọc phiếu xuất theo tên sản phẩm
+    $itemsByPhieu = [];
+
+    if ($q !== '') {
+        foreach ($list as $p) {
+            $items = Kho::exportItems($p['MaPhieuXuat']);
+            $itemsByPhieu[$p['MaPhieuXuat']] = $items;
+
+            $found = false;
+
+            foreach ($items as $item) {
+                if (mb_stripos($item['TenSanPham'], $q) !== false) {
+                    $found = true;
+                    break;
+                }
+            }
+
+            if (!$found) {
+                unset($itemsByPhieu[$p['MaPhieuXuat']]);
+            }
+        }
+
+        $list = array_values(array_filter($list, function ($p) use ($itemsByPhieu) {
+            return isset($itemsByPhieu[$p['MaPhieuXuat']]);
+        }));
+    }
+?>
+<form method="get" class="card-box mb-3">
+    <input type="hidden" name="tab" value="xuat">
+
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Tên sản phẩm</label>
+            <input type="text"
+                   name="q"
+                   class="form-control"
+                   placeholder="Nhập tên sản phẩm..."
+                   value="<?= e($q) ?>">
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label">Trạng thái phiếu xuất</label>
+            <select name="status" class="form-select">
+                <option value="">Tất cả trạng thái</option>
+                <option value="TAO_MOI" <?= $status === 'TAO_MOI' ? 'selected' : '' ?>>Chờ xác nhận</option>
+                <option value="DA_XAC_NHAN" <?= $status === 'DA_XAC_NHAN' ? 'selected' : '' ?>>Đã xác nhận</option>
+                <option value="DA_HUY" <?= $status === 'DA_HUY' ? 'selected' : '' ?>>Đã hủy</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-brand">
+                <i class="bi bi-search"></i> Lọc
+            </button>
+            <a href="?tab=xuat" class="btn btn-outline-secondary">Xóa lọc</a>
+        </div>
+    </div>
+</form>
   <div class="d-flex justify-content-end mb-2"><a class="btn btn-brand btn-sm" href="xuat.php"><i class="bi bi-plus-lg"></i> Tạo phiếu xuất</a></div>
   <div class="card-box p-0"><div class="table-responsive"><table class="table mb-0 align-middle"><thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Loại</th><th>Người lập</th><th>Tổng SL</th><th>Trạng thái</th><th></th></tr></thead><tbody>
     <?php foreach ($list as $p): [$l, $c] = $stBadge[$p['TrangThai']]; ?><tr><td class="fw-semibold"><a data-bs-toggle="collapse" href="#px<?= $p['MaPhieuXuat'] ?>"><?= e($p['MaPhieuXuatCode']) ?></a></td>
@@ -245,7 +408,13 @@ $stBadge = ['TAO_MOI' => ['Chờ xác nhận', 'warning'], 'DA_XAC_NHAN' => ['Đ
         <form method="post" class="d-inline" data-confirm="Xác nhận xuất kho? Tồn kho sẽ bị trừ."><?= csrf_field() ?><input type="hidden" name="action" value="confirm_export"><input type="hidden" name="id" value="<?= $p['MaPhieuXuat'] ?>"><button class="btn btn-sm btn-success">Xác nhận</button></form>
         <form method="post" class="d-inline" data-confirm="Hủy phiếu xuất này?"><?= csrf_field() ?><input type="hidden" name="action" value="cancel_export"><input type="hidden" name="id" value="<?= $p['MaPhieuXuat'] ?>"><button class="btn btn-sm btn-outline-danger">Hủy</button></form><?php endif; ?></td></tr>
       <tr class="collapse" id="px<?= $p['MaPhieuXuat'] ?>"><td colspan="7" class="bg-light small"><?php foreach (Kho::exportItems($p['MaPhieuXuat']) as $i): ?><div><?= e($i['TenSanPham']) ?> × <?= $i['SoLuong'] ?> <?= $i['GhiChu'] ? '(' . e($i['GhiChu']) . ')' : '' ?></div><?php endforeach; ?><?php if ($p['LyDo']): ?><em>Lý do: <?= e($p['LyDo']) ?></em><?php endif; ?></td></tr>
-    <?php endforeach; ?><?php if (!$list): ?><tr><td colspan="7" class="text-center text-muted py-4">Chưa có phiếu xuất.</td></tr><?php endif; ?>
+    <?php endforeach; ?><?php if (!$list): ?>
+<tr>
+    <td colspan="7" class="text-center text-muted py-4">
+        <?= $q !== '' ? 'Không tìm thấy phiếu xuất chứa sản phẩm "' . e($q) . '".' : 'Chưa có phiếu xuất.' ?>
+    </td>
+</tr>
+<?php endif; ?>
   </tbody></table></div></div>
   <p class="small text-muted mt-2">Đơn hàng online tự động trừ kho khi đặt và hoàn kho khi hủy, không cần lập phiếu xuất.</p>
 

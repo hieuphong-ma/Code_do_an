@@ -559,46 +559,7 @@ include ROOT_PATH . '/includes/header.php';
                 && $pay['TrangThai'] === 'CHO_THANH_TOAN'
             ): ?>
 
-                <div class="mt-3 pt-3 border-top">
-                    <h6 class="fw-bold text-tz-black mb-3">
-                        <i class="bi bi-qr-code text-tz-sea me-1"></i>
-                        Quét mã QR để thanh toán
-                    </h6>
-
-                    <div class="text-center">
-                        <img
-                            src="<?= url('assets/images/qr-thanh-toan.png') ?>"
-                            alt="QR thanh toán TechZone"
-                            style="width:250px; max-width:100%; border:1px solid #E5E9F0; border-radius:12px; padding:8px; background:white;"
-                        >
-                    </div>
-
-                    <div class="mt-3 p-3 rounded-3 bg-white border">
-                        <div class="mb-2">
-                            <strong>Ngân hàng:</strong>
-                            <?= e(BANK_INFO) ?>
-                        </div>
-
-                        <div class="mb-2">
-                            <strong>Số tiền:</strong>
-                            <span class="text-danger fw-bold">
-                                <?= money($o['TongThanhToan']) ?>
-                            </span>
-                        </div>
-
-                        <div>
-                            <strong>Nội dung chuyển khoản:</strong>
-                            <span class="text-tz-sea fw-bold">
-                                <?= e($o['MaDonHangCode']) ?>
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="small text-muted mt-2">
-                        Vui lòng chuyển khoản đúng số tiền và nội dung
-                        để hệ thống có thể đối chiếu thanh toán.
-                    </div>
-                </div>
+               
 
             <?php elseif ($pay['TrangThai'] === 'THANH_CONG'): ?>
 

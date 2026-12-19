@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1
--- Thời gian đã tạo: Th12 17, 2026 lúc 08:14 AM
+-- Thời gian đã tạo: Th12 19, 2026 lúc 03:20 AM
 -- Phiên bản máy phục vụ: 10.11.19-MariaDB
 -- Phiên bản PHP: 8.3.37
 
@@ -42,10 +42,6 @@ CREATE TABLE `chitietdonhang` (
 -- Đang đổ dữ liệu cho bảng `chitietdonhang`
 --
 
-INSERT INTO `chitietdonhang` (`MaChiTietDonHang`, `MaDonHang`, `MaSanPham`, `TenSanPhamLucDat`, `MaSKULucDat`, `SoLuong`, `DonGia`) VALUES
-(8, 8, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
-(9, 9, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00),
-(10, 10, 62, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 1, 600000.00);
 
 -- --------------------------------------------------------
 
@@ -91,11 +87,7 @@ CREATE TABLE `chitietphieunhap` (
 -- Đang đổ dữ liệu cho bảng `chitietphieunhap`
 --
 
-INSERT INTO `chitietphieunhap` (`MaChiTietPhieuNhap`, `MaPhieuNhap`, `MaSanPham`, `SoLuong`, `DonGiaNhap`, `DonGiaBan`) VALUES
-(17, 17, 62, 10, 500000.00, 700000.00),
-(18, 18, 62, 15, 300000.00, 600000.00);
-
--- --------------------------------------------------------
+--------------------------------------------------
 
 --
 -- Cấu trúc bảng cho bảng `chitietphieuxuat`
@@ -113,10 +105,6 @@ CREATE TABLE `chitietphieuxuat` (
 -- Đang đổ dữ liệu cho bảng `chitietphieuxuat`
 --
 
-INSERT INTO `chitietphieuxuat` (`MaChiTietPhieuXuat`, `MaPhieuXuat`, `MaSanPham`, `SoLuong`, `GhiChu`) VALUES
-(5, 5, 62, 1, 'Xuất theo đơn hàng DH261217013655718'),
-(6, 6, 62, 1, 'Xuất theo đơn hàng DH261217014342343'),
-(7, 7, 62, 1, 'Xuất theo đơn hàng DH261217022246283');
 
 -- --------------------------------------------------------
 
@@ -196,12 +184,7 @@ CREATE TABLE `donhang` (
 -- Đang đổ dữ liệu cho bảng `donhang`
 --
 
-INSERT INTO `donhang` (`MaDonHang`, `MaKhachHang`, `MaNhanVien`, `MaDonHangCode`, `HoTenNguoiNhan`, `SoDienThoaiNhan`, `DiaChiGiaoHang`, `GhiChu`, `TongTienHang`, `GiamGia`, `PhiVanChuyen`, `TongThanhToan`, `TrangThai`, `NgayDat`, `NgayCapNhat`) VALUES
-(8, 4, 7, 'DH261217013655718', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_GIAO', '2026-12-17 01:36:55', '2026-12-17 01:42:55'),
-(9, 4, 8, 'DH261217014342343', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_XAC_NHAN', '2026-12-17 01:43:42', '2026-12-17 01:44:01'),
-(10, 4, 7, 'DH261217022246283', 'NTD', '0336822435', 'Shanghai, China', NULL, 600000.00, 0.00, 30000.00, 630000.00, 'DA_HUY', '2026-12-17 02:22:46', '2026-12-17 03:39:14');
-
--- --------------------------------------------------------
+----------------------------------------------------
 
 --
 -- Cấu trúc bảng cho bảng `giamgiasanpham`
@@ -257,7 +240,7 @@ CREATE TABLE `khachhang` (
 --
 
 INSERT INTO `khachhang` (`MaKhachHang`, `MaTaiKhoan`, `HoTen`, `NgaySinh`, `GioiTinh`, `DiaChi`, `GhiChu`, `NgayTao`, `Avatar`) VALUES
-(4, 11, 'NTD', NULL, 'NAM', NULL, NULL, '2026-12-17 01:17:05', 'avatar_4_5880f36a34bd9672.jpg');
+(4, 11, 'NTD', NULL, 'NAM', NULL, NULL, '2026-12-17 01:17:05', 'avatar_4_6bb9b77bad4b36f1.png');
 
 -- --------------------------------------------------------
 
@@ -299,17 +282,6 @@ CREATE TABLE `lichsudonhang` (
 --
 -- Đang đổ dữ liệu cho bảng `lichsudonhang`
 --
-
-INSERT INTO `lichsudonhang` (`MaLichSu`, `MaDonHang`, `MaNhanVien`, `TrangThaiCu`, `TrangThaiMoi`, `GhiChu`, `ThoiGian`) VALUES
-(28, 8, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 01:36:55'),
-(29, 8, 7, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-17 01:42:16'),
-(30, 8, 7, 'DA_XAC_NHAN', 'DANG_GIAO', NULL, '2026-12-17 01:42:21'),
-(31, 8, NULL, 'DANG_GIAO', 'DA_GIAO', 'Khách hàng xác nhận đã nhận hàng', '2026-12-17 01:42:55'),
-(32, 9, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 01:43:42'),
-(33, 9, 8, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-17 01:44:01'),
-(34, 10, NULL, NULL, 'CHO_XAC_NHAN', 'Khách hàng đặt hàng', '2026-12-17 02:22:46'),
-(35, 10, 7, 'CHO_XAC_NHAN', 'DA_XAC_NHAN', NULL, '2026-12-17 02:23:06'),
-(36, 10, NULL, 'DA_XAC_NHAN', 'DA_HUY', 'Khách hàng hủy đơn', '2026-12-17 03:39:14');
 
 -- --------------------------------------------------------
 
@@ -384,9 +356,6 @@ CREATE TABLE `phieunhap` (
 -- Đang đổ dữ liệu cho bảng `phieunhap`
 --
 
-INSERT INTO `phieunhap` (`MaPhieuNhap`, `MaNhaCungCap`, `MaNhanVien`, `MaPhieuNhapCode`, `NgayNhap`, `TongTienNhap`, `GhiChu`, `TrangThai`, `MaNhanVienXacNhan`) VALUES
-(17, 1, 8, 'PN261217012055475', '2026-12-17 01:20:55', 5000000.00, NULL, 'DA_XAC_NHAN', 7),
-(18, 1, 8, 'PN261217013208388', '2026-12-17 01:32:08', 4500000.00, NULL, 'DA_XAC_NHAN', 7);
 
 -- --------------------------------------------------------
 
@@ -408,11 +377,6 @@ CREATE TABLE `phieuxuat` (
 --
 -- Đang đổ dữ liệu cho bảng `phieuxuat`
 --
-
-INSERT INTO `phieuxuat` (`MaPhieuXuat`, `MaNhanVien`, `MaPhieuXuatCode`, `LoaiXuat`, `NgayXuat`, `LyDo`, `TrangThai`, `MaDonHang`) VALUES
-(5, 7, 'PX261217014216632', 'BAN_HANG', '2026-12-17 01:42:16', 'Xuất hàng cho đơn hàng DH261217013655718', 'DA_XAC_NHAN', 8),
-(6, 8, 'PX261217014401138', 'BAN_HANG', '2026-12-17 01:44:01', 'Xuất hàng cho đơn hàng DH261217014342343', 'DA_XAC_NHAN', 9),
-(7, 7, 'PX261217022306160', 'BAN_HANG', '2026-12-17 02:23:06', 'Xuất hàng cho đơn hàng DH261217022246283', 'DA_HUY', 10);
 
 -- --------------------------------------------------------
 
@@ -454,7 +418,7 @@ INSERT INTO `sanpham` (`MaSanPham`, `MaDanhMuc`, `TenSanPham`, `MaSKU`, `MoTa`, 
 (59, 11, 'Chuột Gaming ATK A9 Plus', 'CH-ATK-A9', 'Mô tả tổng quan\r\nATK A9 Plus là mẫu chuột gaming không dây hướng đến người dùng yêu thích thiết kế công thái học, trọng lượng nhẹ và khả năng di chuyển linh hoạt. Sản phẩm sở hữu kiểu dáng được thiết kế để ôm tay, hỗ trợ cảm giác cầm nắm thoải mái trong thời gian dài.\r\n\r\nChuột hướng đến trải nghiệm chơi game tốc độ cao, phù hợp với các tựa game FPS yêu cầu khả năng di chuyển và phản hồi nhanh. Thiết kế không dây giúp bàn làm việc gọn gàng, hạn chế vướng víu trong quá trình sử dụng.\r\nThông số kỹ thuật\r\nThành phần	Thông số\r\nThương hiệu	ATK\r\nModel	A9 Plus\r\nLoại chuột	Gaming không dây\r\nCảm biến	Tùy phiên bản\r\nDPI	Tùy cấu hình\r\nKết nối	2.4GHz / Bluetooth (tùy phiên bản)\r\nSố nút	Tùy phiên bản\r\nThiết kế	Công thái học\r\nTrọng lượng	Tùy phiên bản\r\nPin	Pin sạc tích hợp\r\nMàu sắc	Tùy phiên bản\r\nĐặc điểm nổi bật\r\n- Thiết kế công thái học: Hình dáng ôm tay, hỗ trợ cảm giác cầm nắm thoải mái.\r\n- Kết nối không dây: Hạn chế dây cáp vướng víu trên bàn làm việc.\r\n- Tối ưu cho gaming: Hướng đến khả năng điều khiển nhanh và chính xác.\r\n- Thiết kế hiện đại: Phù hợp với các góc máy gaming và setup tối giản.\r\n- Tính linh hoạt: Có thể sử dụng cho cả chơi game và công việc hàng ngày.\r\nĐối tượng sử dụng\r\n- Game thủ FPS.\r\n- Người yêu thích chuột gaming không dây.\r\n- Người muốn setup góc máy gọn gàng.\r\n- Người cần chuột sử dụng cho cả học tập và giải trí.', NULL, NULL, NULL, 0.00, 0.00, NULL, 0, 'ae5c24e7cb5e8cf8.jpg', 'HIEN', '2026-12-16 23:24:58', '2026-12-17 00:37:51', NULL),
 (60, 11, 'Chuột Gaming MCHOSE G3 V2', 'CH-MCHOSE-V2', 'Mô tả tổng quan\r\nMCHOSE G3 V2 là mẫu chuột gaming hướng đến người dùng cần một thiết bị có thiết kế nhỏ gọn, trọng lượng nhẹ và khả năng kết nối linh hoạt. Sản phẩm có kiểu dáng tối giản, phù hợp với nhiều không gian sử dụng từ bàn làm việc văn phòng đến góc máy gaming.\r\n\r\nThiết kế không dây giúp người dùng dễ dàng thao tác mà không bị giới hạn bởi chiều dài dây cáp. Đây là lựa chọn phù hợp cho người thường xuyên chơi game, học tập hoặc làm việc trên máy tính.\r\nThông số kỹ thuật\r\nThành phần	Thông số\r\nThương hiệu	MCHOSE\r\nModel	G3 V2\r\nLoại chuột	Gaming\r\nCảm biến	Tùy phiên bản\r\nDPI	Tùy phiên bản\r\nKết nối	Tùy phiên bản\r\nSố nút	Tùy phiên bản\r\nThiết kế	Công thái học\r\nPin	Pin sạc tích hợp\r\nMàu sắc	Đen, trắng (tùy phiên bản)\r\nĐặc điểm nổi bật\r\n- Thiết kế gọn nhẹ: Thuận tiện khi sử dụng trong thời gian dài và mang theo.\r\n- Kiểu dáng hiện đại: Phù hợp với nhiều phong cách setup máy tính.\r\n- Kết nối linh hoạt: Hỗ trợ trải nghiệm sử dụng không dây tùy phiên bản.\r\n- Thao tác tiện lợi: Phù hợp cho các nhu cầu làm việc, học tập và chơi game.\r\n- Thiết kế tối giản: Dễ phối hợp với bàn phím và các phụ kiện gaming khác.\r\nĐối tượng sử dụng\r\n- Game thủ yêu thích chuột không dây.\r\n- Người thường xuyên chơi game FPS và MOBA.\r\n- Học sinh, sinh viên.\r\n- Nhân viên văn phòng.\r\n- Người thích setup góc máy tối giản.', NULL, NULL, NULL, 0.00, 0.00, NULL, 0, '808c51ba4df47929.jpg', 'HIEN', '2026-12-16 23:25:54', '2026-12-17 00:37:33', NULL),
 (61, 12, 'Bàn phím cơ DareU EK75 Pro', 'BP-DAREU-EK75', 'Mô tả tổng quan\r\nDareU EK75 Pro là mẫu bàn phím cơ được thiết kế dành cho người dùng yêu thích sự nhỏ gọn, hiện đại và tiện lợi. Sản phẩm sở hữu layout 75%, giúp tiết kiệm không gian bàn làm việc nhưng vẫn giữ lại các phím chức năng cần thiết.\r\n\r\nBàn phím mang đến trải nghiệm gõ phím tốt cho cả học tập, làm việc và chơi game. Hệ thống đèn LED RGB tạo điểm nhấn nổi bật cho góc máy. Thiết kế hiện đại kết hợp nhiều tùy chọn switch giúp người dùng lựa chọn cảm giác gõ phù hợp với sở thích.\r\nThông số kỹ thuật\r\nThành phần	Thông số\r\nThương hiệu	DareU\r\nModel	EK75 Pro\r\nLoại bàn phím	Bàn phím cơ\r\nLayout	75%\r\nSố phím	Tùy phiên bản\r\nKết nối	USB-C / không dây tùy phiên bản\r\nSwitch	DareU Mechanical Switch\r\nĐèn nền	RGB\r\nKeycap	Tùy phiên bản\r\nChất liệu	Nhựa\r\nTương thích	Windows, macOS\r\nMàu sắc	Tùy phiên bản\r\nĐặc điểm nổi bật\r\n- Layout 75% nhỏ gọn: Tiết kiệm diện tích nhưng vẫn giữ lại hàng phím chức năng và cụm phím điều hướng.\r\n- Switch cơ học: Mang lại cảm giác gõ rõ ràng, phù hợp với nhu cầu làm việc và giải trí.\r\n- LED RGB: Tạo hiệu ứng ánh sáng nổi bật cho góc máy gaming.\r\n- Kết nối linh hoạt: Tùy phiên bản có thể hỗ trợ kết nối có dây hoặc không dây.\r\n- Thiết kế hiện đại: Phù hợp với nhiều phong cách setup máy tính.\r\nĐối tượng sử dụng\r\n- Học sinh, sinh viên.\r\n- Nhân viên văn phòng.\r\n- Game thủ FPS và MOBA.\r\n- Người thích bàn phím cơ nhỏ gọn.\r\n- Người muốn nâng cấp góc máy gaming.', NULL, NULL, NULL, 0.00, 0.00, NULL, 0, '40290da4b3653132.jpg', 'HIEN', '2026-12-16 23:29:28', '2026-12-17 01:26:34', NULL),
-(62, 12, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 'Mô tả tổng quan\r\nAULA S75 Pro là mẫu bàn phím cơ hướng đến người dùng yêu thích thiết kế hiện đại, âm thanh gõ phím đặc trưng và khả năng tùy chỉnh trải nghiệm sử dụng.\r\n\r\nSản phẩm nổi bật với layout 75% nhỏ gọn, kết hợp núm xoay điều chỉnh âm lượng tiện lợi. Thiết kế tổng thể mang phong cách gaming hiện đại, phù hợp với các góc máy cá nhân.\r\n\r\nBàn phím sử dụng cấu trúc hỗ trợ giảm chấn, giúp cải thiện cảm giác gõ và âm thanh khi thao tác. Hệ thống LED RGB tạo hiệu ứng ánh sáng bắt mắt, phù hợp cho cả chơi game lẫn làm việc.\r\nThông số kỹ thuật\r\nThành phần	Thông số\r\nThương hiệu	AULA\r\nModel	S75 Pro\r\nLoại bàn phím	Bàn phím cơ\r\nLayout	75%\r\nKết nối	Tùy phiên bản\r\nSwitch	Mechanical Switch\r\nĐèn nền	RGB\r\nNúm xoay	Có\r\nKeycap	Tùy phiên bản\r\nCấu trúc	Hỗ trợ tiêu âm\r\nTương thích	Windows, macOS\r\nMàu sắc	Tùy phiên bản\r\nĐặc điểm nổi bật\r\n- Layout 75%: Giữ được các phím chức năng quan trọng nhưng vẫn tiết kiệm diện tích.\r\n- Núm xoay đa chức năng: Hỗ trợ điều chỉnh âm lượng nhanh chóng.\r\n- Cấu trúc giảm chấn: Hỗ trợ cải thiện âm thanh và cảm giác khi gõ.\r\n- LED RGB: Tăng tính thẩm mỹ cho góc máy.\r\n- Thiết kế hiện đại: Phù hợp với không gian gaming và văn phòng.\r\n- Trải nghiệm gõ linh hoạt: Đáp ứng nhu cầu nhập liệu, học tập và giải trí.\r\nĐối tượng sử dụng\r\n- Game thủ yêu thích bàn phím cơ.\r\n- Người làm việc văn phòng.\r\n- Người thường xuyên nhập liệu.\r\n- Người thích bàn phím có núm xoay.\r\n- Người yêu thích âm thanh gõ phím êm và chắc tay.', NULL, NULL, NULL, 300000.00, 600000.00, NULL, 13, '2e6348bf28a91e1c.jpg', 'HIEN', '2026-12-16 23:30:44', '2026-12-17 03:39:14', NULL),
+(62, 12, 'Bàn phím cơ AULA S75 Pro', 'BP-AULA-S75', 'Mô tả tổng quan\r\nAULA S75 Pro là mẫu bàn phím cơ hướng đến người dùng yêu thích thiết kế hiện đại, âm thanh gõ phím đặc trưng và khả năng tùy chỉnh trải nghiệm sử dụng.\r\n\r\nSản phẩm nổi bật với layout 75% nhỏ gọn, kết hợp núm xoay điều chỉnh âm lượng tiện lợi. Thiết kế tổng thể mang phong cách gaming hiện đại, phù hợp với các góc máy cá nhân.\r\n\r\nBàn phím sử dụng cấu trúc hỗ trợ giảm chấn, giúp cải thiện cảm giác gõ và âm thanh khi thao tác. Hệ thống LED RGB tạo hiệu ứng ánh sáng bắt mắt, phù hợp cho cả chơi game lẫn làm việc.\r\nThông số kỹ thuật\r\nThành phần	Thông số\r\nThương hiệu	AULA\r\nModel	S75 Pro\r\nLoại bàn phím	Bàn phím cơ\r\nLayout	75%\r\nKết nối	Tùy phiên bản\r\nSwitch	Mechanical Switch\r\nĐèn nền	RGB\r\nNúm xoay	Có\r\nKeycap	Tùy phiên bản\r\nCấu trúc	Hỗ trợ tiêu âm\r\nTương thích	Windows, macOS\r\nMàu sắc	Tùy phiên bản\r\nĐặc điểm nổi bật\r\n- Layout 75%: Giữ được các phím chức năng quan trọng nhưng vẫn tiết kiệm diện tích.\r\n- Núm xoay đa chức năng: Hỗ trợ điều chỉnh âm lượng nhanh chóng.\r\n- Cấu trúc giảm chấn: Hỗ trợ cải thiện âm thanh và cảm giác khi gõ.\r\n- LED RGB: Tăng tính thẩm mỹ cho góc máy.\r\n- Thiết kế hiện đại: Phù hợp với không gian gaming và văn phòng.\r\n- Trải nghiệm gõ linh hoạt: Đáp ứng nhu cầu nhập liệu, học tập và giải trí.\r\nĐối tượng sử dụng\r\n- Game thủ yêu thích bàn phím cơ.\r\n- Người làm việc văn phòng.\r\n- Người thường xuyên nhập liệu.\r\n- Người thích bàn phím có núm xoay.\r\n- Người yêu thích âm thanh gõ phím êm và chắc tay.', NULL, NULL, NULL, 300000.00, 600000.00, NULL, 11, '2e6348bf28a91e1c.jpg', 'HIEN', '2026-12-16 23:30:44', '2026-12-19 08:27:23', NULL),
 (63, 12, 'Bàn phím gaming Wooting 60HE', 'BP-WOOTING-60HE', 'Mô tả tổng quan\r\nWooting 60HE là mẫu bàn phím gaming cao cấp nổi bật với công nghệ cảm biến Hall Effect, được thiết kế dành cho những game thủ yêu cầu tốc độ phản hồi và khả năng tùy chỉnh phím chính xác.\r\n\r\nKhác với bàn phím cơ truyền thống sử dụng tiếp điểm cơ học, Wooting 60HE sử dụng công nghệ từ tính để nhận diện hành trình phím. Nhờ đó, người dùng có thể tùy chỉnh điểm nhận phím (Actuation Point) theo sở thích và thiết lập tính năng Rapid Trigger.\r\n\r\nSản phẩm sở hữu layout 60% nhỏ gọn, giúp tối ưu diện tích bàn làm việc, đặc biệt phù hợp với game thủ FPS yêu thích không gian di chuột rộng.\r\nThông số kỹ thuật\r\nThành phần	Thông số\r\nThương hiệu	Wooting\r\nModel	Wooting 60HE\r\nLoại bàn phím	Hall Effect Gaming Keyboard\r\nLayout	60%\r\nSố phím	60 phím\r\nCông nghệ switch	Hall Effect\r\nSwitch	Lekker Linear\r\nĐiểm nhận phím	Có thể tùy chỉnh\r\nRapid Trigger	Có\r\nTachyon Mode	Có\r\nKết nối	USB-C có dây\r\nĐèn nền	RGB\r\nPhần mềm	Wootility\r\nTương thích	Windows, macOS, Linux\r\nĐặc điểm nổi bật\r\n- Công nghệ Hall Effect: Sử dụng cảm biến từ tính để nhận diện hành trình phím.\r\n- Rapid Trigger: Cho phép phím kích hoạt và reset linh hoạt theo hành trình di chuyển.\r\n- Tùy chỉnh Actuation Point: Người dùng có thể điều chỉnh điểm nhận phím theo nhu cầu.\r\n- Tachyon Mode: Tối ưu khả năng xử lý tín hiệu bàn phím.\r\n- Layout 60%: Thiết kế nhỏ gọn, tiết kiệm không gian và tạo diện tích di chuột rộng.\r\n- Phần mềm Wootility: Hỗ trợ thiết lập cấu hình, hiệu ứng và chức năng phím.\r\n- LED RGB: Tạo hiệu ứng ánh sáng hiện đại cho góc máy gaming.\r\nĐối tượng sử dụng\r\n- Game thủ chuyên chơi FPS.\r\n- Người chơi Valorant và Counter-Strike 2.\r\n- Người yêu thích bàn phím công nghệ Hall Effect.\r\n- Người cần khả năng tùy chỉnh điểm nhận phím.\r\n- Người thích bàn phím gaming nhỏ gọn.', NULL, NULL, NULL, 0.00, 0.00, NULL, 0, 'a0b579b9924250c3.jpg', 'HIEN', '2026-12-16 23:31:43', '2026-12-17 01:26:48', NULL),
 (64, 15, 'Balo laptop Lenovo Legion 17 inch', 'BL-LENOVO-LEGION-17', 'Mô tả tổng quan\r\n\r\nBalo Lenovo Legion là phụ kiện dành cho người dùng laptop gaming và laptop văn phòng có kích thước lớn. Sản phẩm sở hữu thiết kế mạnh mẽ, hiện đại với tông màu đen chủ đạo, phù hợp với phong cách gaming của dòng Lenovo Legion.\r\n\r\nBalo có không gian chứa rộng rãi, hỗ trợ đựng laptop, bàn phím, chuột, bộ sạc và các phụ kiện cá nhân. Ngăn chứa laptop có lớp đệm hỗ trợ hạn chế va chạm trong quá trình di chuyển.\r\n\r\nThông số kỹ thuật tham khảo\r\nThành phần	Thông số\r\nThương hiệu	Lenovo\r\nDòng sản phẩm	Legion Gaming Backpack\r\nLoại sản phẩm	Balo laptop\r\nKích thước laptop hỗ trợ	Tùy phiên bản, có bản 17 inch\r\nChất liệu	Vải tổng hợp\r\nNgăn laptop	Có đệm bảo vệ\r\nNgăn phụ kiện	Nhiều ngăn\r\nKiểu đeo	Hai quai\r\nMàu sắc	Đen\r\nĐặc điểm nổi bật\r\n- Thiết kế gaming mạnh mẽ, hiện đại.\r\n- Ngăn laptop có lớp đệm bảo vệ.\r\n- Không gian chứa rộng rãi cho sạc, chuột và phụ kiện.\r\n- Quai đeo hỗ trợ phân bổ trọng lượng.\r\n- Phù hợp với laptop gaming kích thước lớn.\r\nĐối tượng sử dụng\r\n- Game thủ sử dụng laptop gaming.\r\n- Sinh viên ngành công nghệ thông tin.\r\n- Người thường xuyên mang laptop đi học, đi làm.\r\n- Người cần mang theo nhiều phụ kiện máy tính.', NULL, NULL, NULL, 0.00, 0.00, NULL, 0, '4122696f8f3dce42.jpg', 'HIEN', '2026-12-16 23:34:52', '2026-12-17 00:36:54', NULL),
 (65, 15, 'Balo laptop ASUS ROG BP1501', 'BL-ASUS-BP1501', 'Mô tả tổng quan\r\n\r\nASUS ROG BP1501 là mẫu balo mang phong cách Republic of Gamers, hướng đến người dùng yêu thích thiết kế gaming cá tính và khả năng lưu trữ tiện lợi.\r\n\r\nSản phẩm có kiểu dáng thể thao, màu đen chủ đạo cùng logo ROG nổi bật. Không gian bên trong được bố trí để chứa laptop và các vật dụng cá nhân, phù hợp với nhu cầu học tập, làm việc và giải trí.\r\n\r\nThông số kỹ thuật tham khảo\r\nThành phần	Thông số\r\nThương hiệu	ASUS\r\nDòng sản phẩm	ROG BP1501\r\nLoại sản phẩm	Balo gaming\r\nKích thước laptop	Tùy phiên bản\r\nChất liệu	Vải tổng hợp\r\nNgăn laptop	Có\r\nNgăn phụ kiện	Có\r\nKiểu đeo	Hai quai\r\nMàu sắc	Đen\r\nĐặc điểm nổi bật\r\n- Thiết kế gaming đặc trưng ASUS ROG.\r\n- Logo ROG tạo điểm nhấn cá tính.\r\n- Ngăn chứa laptop riêng biệt.\r\n- Có không gian đựng phụ kiện và đồ dùng cá nhân.\r\n- Phù hợp với người dùng laptop ASUS ROG và các dòng laptop khác có kích thước tương thích.\r\nĐối tượng sử dụng\r\n- Game thủ.\r\n- Sinh viên và nhân viên văn phòng.\r\n- Người yêu thích thương hiệu ASUS ROG.\r\n- Người cần balo đựng laptop và phụ kiện.', NULL, NULL, NULL, 0.00, 0.00, NULL, 0, '9e065c87637a31cf.jpg', 'HIEN', '2026-12-16 23:35:49', '2026-12-17 01:26:55', NULL),
@@ -520,7 +484,10 @@ CREATE TABLE `thanhtoan` (
 INSERT INTO `thanhtoan` (`MaThanhToan`, `MaDonHang`, `PhuongThuc`, `SoTien`, `MaGiaoDich`, `TrangThai`, `NgayThanhToan`, `NgayTao`) VALUES
 (8, 8, 'CHUYEN_KHOAN', 630000.00, NULL, 'THANH_CONG', '2026-12-17 01:42:55', '2026-12-17 01:36:55'),
 (9, 9, 'CHUYEN_KHOAN', 630000.00, NULL, 'CHO_THANH_TOAN', NULL, '2026-12-17 01:43:42'),
-(10, 10, 'COD', 630000.00, NULL, 'THAT_BAI', NULL, '2026-12-17 02:22:46');
+(10, 10, 'COD', 630000.00, NULL, 'THAT_BAI', NULL, '2026-12-17 02:22:46'),
+(11, 11, 'CHUYEN_KHOAN', 630000.00, NULL, 'CHO_THANH_TOAN', NULL, '2026-12-17 16:37:26'),
+(12, 12, 'COD', 630000.00, NULL, 'THAT_BAI', NULL, '2026-12-19 08:26:14'),
+(13, 13, 'CHUYEN_KHOAN', 630000.00, NULL, 'CHO_THANH_TOAN', NULL, '2026-12-19 08:27:23');
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -702,7 +669,7 @@ ALTER TABLE `thanhtoan`
 -- AUTO_INCREMENT cho bảng `chitietdonhang`
 --
 ALTER TABLE `chitietdonhang`
-  MODIFY `MaChiTietDonHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `MaChiTietDonHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT cho bảng `chitietphieunhap`
@@ -714,7 +681,7 @@ ALTER TABLE `chitietphieunhap`
 -- AUTO_INCREMENT cho bảng `chitietphieuxuat`
 --
 ALTER TABLE `chitietphieuxuat`
-  MODIFY `MaChiTietPhieuXuat` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `MaChiTietPhieuXuat` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT cho bảng `danhgia`
@@ -732,7 +699,7 @@ ALTER TABLE `danhmuc`
 -- AUTO_INCREMENT cho bảng `donhang`
 --
 ALTER TABLE `donhang`
-  MODIFY `MaDonHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `MaDonHang` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- AUTO_INCREMENT cho bảng `giohang`
@@ -756,7 +723,7 @@ ALTER TABLE `khuyenmai`
 -- AUTO_INCREMENT cho bảng `lichsudonhang`
 --
 ALTER TABLE `lichsudonhang`
-  MODIFY `MaLichSu` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=37;
+  MODIFY `MaLichSu` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=42;
 
 --
 -- AUTO_INCREMENT cho bảng `nhacungcap`
@@ -780,7 +747,7 @@ ALTER TABLE `phieunhap`
 -- AUTO_INCREMENT cho bảng `phieuxuat`
 --
 ALTER TABLE `phieuxuat`
-  MODIFY `MaPhieuXuat` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `MaPhieuXuat` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT cho bảng `sanpham`
@@ -798,7 +765,7 @@ ALTER TABLE `taikhoan`
 -- AUTO_INCREMENT cho bảng `thanhtoan`
 --
 ALTER TABLE `thanhtoan`
-  MODIFY `MaThanhToan` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `MaThanhToan` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
 
 --
 -- Ràng buộc đối với các bảng kết xuất
